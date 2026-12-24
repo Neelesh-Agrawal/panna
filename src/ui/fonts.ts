@@ -1,0 +1,23 @@
+// Self-hosted. Each file covers one script and is fetched only when a page uses that script.
+import '@fontsource-variable/literata/index.css';
+import '@fontsource-variable/literata/wght-italic.css';
+import '@fontsource/tiro-devanagari-hindi/400.css';
+import '@fontsource/tiro-devanagari-marathi/400.css';
+import '@fontsource/tiro-bangla/400.css';
+import '@fontsource/tiro-gurmukhi/400.css';
+import '@fontsource/tiro-kannada/400.css';
+import '@fontsource/tiro-tamil/400.css';
+import '@fontsource/tiro-telugu/400.css';
+import '@fontsource-variable/noto-serif-gujarati/index.css';
+import '@fontsource-variable/noto-serif-malayalam/index.css';
+import '@fontsource-variable/noto-serif-oriya/index.css';
+import '@fontsource-variable/anek-latin/index.css';
+import '@fontsource-variable/anek-devanagari/index.css';
+import '@fontsource-variable/anek-bangla/index.css';
+import '@fontsource-variable/anek-gujarati/index.css';
+import '@fontsource-variable/anek-gurmukhi/index.css';
+import '@fontsource-variable/anek-kannada/index.css';
+import '@fontsource-variable/anek-malayalam/index.css';
+import '@fontsource-variable/anek-odia/index.css';
+import '@fontsource-variable/anek-tamil/index.css';
+import '@fontsource-variable/anek-telugu/index.css';

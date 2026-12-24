@@ -1,0 +1,193 @@
+// npm run check:flows — whole journeys through the app, all at once, each on its own fresh device.
+// "Spoken" here means a scripted harness: Chrome's microphone plays a recording, and speech to text returns fixed words.
+import { device, fixtures, launch, ok, OUT, rows, serve, until } from './kit.mjs';
+
+const server = await serve(5191), files = await fixtures(), browser = await launch(files);
+const at = (d) => d.page.evaluate(() => location.hash);
+const book = (d) => until('a book', async () => (await rows(d.page, 'books')).sort((a, b) => b.openedAt - a.openedAt)[0]);
+const said = (d, re) => d.log.spoken.some((s) => re.test(s));
+async function setUp(d, who) {
+  await d.page.locator('.titlepage').click();
+  await d.page.getByRole('button', { name: who }).click();
+  await d.page.getByRole('button', { name: 'English', exact: true }).click();
+  await d.page.waitForSelector('.masthead');
+}
+
+const flows = {
+  async 'listen only, one tap and then only speech'(on) {
+    const d = await on({ hears: ['listen only', 'English', 'sample', 'tell me something about bananas please', 'go on'] });
+    await d.page.locator('.titlepage').click(); // the one tap
+    await until('asks who', () => said(d, /Who will use it/));
+    await until('asks which language', () => said(d, /Which language should I speak/));
+    await until('explains the library', () => said(d, /sample/i) && at(d).then((h) => h !== ''), 25_000);
+    await until('opens the sample', async () => (await at(d)).startsWith('#/read'), 40_000);
+    await until('reads on', async () => (await book(d)).place.s >= 2);
+    ok((await d.page.locator('.sen.here').count()) === 1, 'one marked sentence');
+    // The headphone button is the other thing a reader can press without looking.
+    d.hears.splice(0, 9, 'save this');
+    await d.page.keyboard.press('Space');
+    await until('saves', async () => (await rows(d.page, 'saved')).length === 1);
+    await until('says so', () => said(d, /^Saved\.$/));
+    const s0 = (await book(d)).place.s;
+    await until('reads on by itself after saving', async () => (await book(d)).place.s > s0 + 1);
+    d.hears.splice(0, 9, 'chapter two');
+    await d.page.mouse.click(200, 400);
+    await until('goes to chapter two', async () => (await book(d)).place.ch === 1);
+    d.hears.splice(0, 9, 'what does this word mean');
+    await until('reading again', () => d.page.locator('.sen.here.moving').count());
+    await d.page.mouse.click(200, 400);
+    await until('answers and keeps the note', async () => (await rows(d.page, 'notes')).length === 1);
+    d.hears.splice(0, 9, 'tell it back', 'Meera found the old lamp and kept it by the window', 'go on');
+    await until('reads on after the answer', () => d.page.locator('.sen.here.moving').count());
+    await d.page.mouse.click(200, 400);
+    await until('tell-back opens', async () => (await at(d)).startsWith('#/tell'));
+    await until('gives the result', () => said(d, /You remembered 3 of 4 points/), 45_000);
+    await until('keeps what was missed for later', async () => (await rows(d.page, 'cards')).length === 1);
+    await until('goes on reading', async () => (await at(d)).startsWith('#/read'), 40_000);
+    ok(!d.log.spoken.some((s) => /\bno\b/i.test(s) && /Panna|say:/i.test(s)), 'prompts that never contain "no"');
+  },
+  async 'reads to the end of a chapter and asks'(on) {
+    const d = await on({ hears: ['listen only', 'English', 'sample'] });
+    await d.page.locator('.titlepage').click();
+    await until('opens the sample', async () => (await at(d)).startsWith('#/read'), 45_000);
+    d.hears.splice(0, 9);
+    await until('asks at the end of chapter 1', () => said(d, /End of the chapter/), 60_000);
+    d.hears.push('next chapter');
+    await until('chapter two', async () => (await book(d)).place.ch === 1);
+  },
+  async 'busy reader: English PDF, Hindi PDF, EPUB, wrong files'(on) {
+    const d = await on({ viewport: { width: 1280, height: 800 } });
+    await setUp(d, /Busy reader/);
+    for (const f of ['well-en.pdf', 'well-hi.pdf', 'well.epub', 'well-hi.epub']) {
+      await d.page.setInputFiles('input[type=file]', `${OUT}/${f}`);
+      // Chrome's PDFs lose some joined Hindi letters, so Panna offers to read the pages as pictures.
+      if (f === 'well-hi.pdf') { await d.page.locator('dialog select').selectOption('hi-IN'); await d.page.locator('dialog').getByRole('button', { name: 'Continue' }).click(); }
+      await d.page.locator('dialog').getByText('Added to your shelf').waitFor({ timeout: 20_000 });
+      await d.page.keyboard.press('Escape');
+      await until('the sheet closes', async () => !(await d.page.locator('dialog[open]').count()));
+    }
+    const all = await rows(d.page, 'books');
+    for (const b of all) ok(b.chapters.length >= 3, `3 chapters in ${b.title}, got ${JSON.stringify(b.chapters)}`);
+    ok(all.length === 4, 'four books');
+    ok(all.find((b) => b.lang === 'hi-IN' && b.source === 'epub')?.chapters[0].title.includes('अध्याय 1'), `a Hindi chapter name, got ${JSON.stringify(all.map((b) => [b.lang, b.chapters[0].title]))}`);
+    const text = (await rows(d.page, 'chapters')).flatMap((c) => c.sentences.map((s) => s.t));
+    ok(text.includes('Dr. Rao said it would rain by Friday.'), 'sentences that keep "Dr." whole');
+    ok(!text.some((t) => /The Well$|^\d+$|\u0000/.test(t)), `page headers and numbers left out, got ${text.filter((t) => /The Well$|^\d+$|\u0000/.test(t)).slice(0, 3).join(' / ')}`);
+    ok(text.some((t) => t.includes('डॉ. राव ने कहा कि शुक्रवार तक बारिश होगी।')), `clean Hindi, got ${text.filter((t) => /[\u0900-\u097F]/.test(t)).slice(0, 4).join(' / ')}`);
+    await d.page.setInputFiles('input[type=file]', `${OUT}/not-a-book.pdf`);
+    await d.page.getByText('This file could not be opened').first().waitFor();
+    await d.page.keyboard.press('Escape');
+    await d.page.setInputFiles('input[type=file]', `${OUT}/page.jpg`);
+    await d.page.getByText('Panna reads PDF and EPUB books').first().waitFor();
+    await d.page.keyboard.press('Escape');
+    // Reading, with the keys.
+    await d.page.locator('.contents .open, .now .btn').first().click();
+    await d.page.waitForSelector('.sen.here');
+    await until('reads', async () => (await book(d)).place.s >= 1);
+    await d.page.keyboard.press('k');
+    await d.page.getByRole('button', { name: 'Play', exact: true }).waitFor();
+    const s = (await book(d)).place.s;
+    await d.page.keyboard.press('ArrowRight');
+    await until('one forward', async () => (await book(d)).place.s === s + 1);
+    await d.page.keyboard.press('s');
+    await until('saved with a ribbon', () => d.page.locator('.kept').count());
+    // A typed question, answered in the margin on a wide screen.
+    await d.page.getByRole('button', { name: 'Type instead' }).first().click();
+    await d.page.locator('.typing input').fill('Why did nobody answer him?');
+    await d.page.keyboard.press('Enter');
+    await d.page.locator('.margin .marginalia').first().waitFor();
+    // Hear it in another language.
+    await d.page.getByRole('button', { name: 'More', exact: true }).click();
+    await d.page.locator('dialog select').selectOption('ta-IN');
+    await d.page.keyboard.press('Escape');
+    await until('the page turns to Tamil', () => d.page.locator('.sen[lang=ta]').count());
+    // Deleting asks first.
+    await d.page.goto(`${server.url}/#/library`);
+    await d.page.locator('.contents .iconbtn').first().click();
+    await d.page.getByRole('button', { name: 'Delete the book' }).click();
+    await until('one book fewer', async () => (await rows(d.page, 'books')).length === 3);
+  },
+  async 'saving, remembering and reviewing'(on) {
+    const d = await on({ hears: [] });
+    await setUp(d, /Busy reader/);
+    await d.page.getByText('The Brass Lamp').first().click();
+    await until('reads', async () => (await book(d)).place.s >= 1);
+    await d.page.locator('.playbig').click();
+    await d.page.getByRole('button', { name: 'Save', exact: true }).click();
+    await until('saved', async () => (await rows(d.page, 'saved')).length === 1);
+    await d.page.goto(`${server.url}/#/saved`);
+    await d.page.getByRole('button', { name: 'Help me remember this' }).click();
+    await until('a card', async () => (await rows(d.page, 'cards')).length === 1);
+    await d.page.evaluate(() => new Promise((ok) => { const q = indexedDB.open('panna'); q.onsuccess = () => { const s = q.result.transaction('cards', 'readwrite').objectStore('cards'); s.getAll().onsuccess = (e) => { const c = e.target.result[0]; c.due = Date.now() - 1000; s.put(c).onsuccess = () => { q.result.close(); ok(); }; }; }; }));
+    await d.page.goto(`${server.url}/#/review`);
+    await d.page.reload();
+    await d.page.locator('.titlepage').click({ timeout: 1000 }).catch(() => {});
+    d.hears.push('the lamp was in the old trunk');
+    await d.page.getByRole('button', { name: 'Start', exact: true }).click();
+    await d.page.getByText('You remembered it.').waitFor({ timeout: 30_000 }).catch(async () => { await d.page.getByRole('button', { name: 'Say your answer' }).click(); await d.page.getByText('You remembered it.').waitFor({ timeout: 20_000 }); });
+    await d.page.getByText(/Comes back in 3 days/).waitFor();
+    ok((await rows(d.page, 'cards'))[0].due > Date.now() + 2 * 864e5, 'the card to come back in three days');
+    // Undo after removing a saved line.
+    await d.page.goto(`${server.url}/#/saved`);
+    await d.page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await d.page.getByRole('button', { name: 'Undo' }).click();
+    await until('it is back', async () => (await rows(d.page, 'saved')).length === 1);
+  },
+  async 'child: spelling'(on) {
+    const d = await on({ viewport: { width: 768, height: 1024 } });
+    await setUp(d, /Child/);
+    await d.page.getByText('The Brass Lamp').first().click();
+    await d.page.waitForSelector('.sen.here');
+    await d.page.getByRole('button', { name: 'Letters' }).click();
+    await d.page.waitForSelector('.letters');
+    await until('says the word', () => d.log.spoken.length > 2);
+    const word = await until('a word', () => d.log.spoken.at(-1));
+    for (const c of word.toLowerCase()) await d.page.locator('.letters button', { hasText: new RegExp(`^${c}$`) }).click();
+    await d.page.getByText('That is right.').waitFor();
+  },
+  async 'scanning a page with the camera, hands-free'(on) {
+    const d = await on({ hears: ['listen only', 'English', 'scan a page'] });
+    await d.page.locator('.titlepage').click();
+    await until('camera opens', async () => (await at(d)).startsWith('#/scan'), 45_000);
+    d.hears.splice(0, 9);
+    await until('photographs, reads and starts', async () => (await at(d)).startsWith('#/read'), 30_000);
+    ok((await book(d)).source === 'scan', 'a scanned book');
+    ok(said(d, /Plants make their own food/) || (await until('reads the page', () => said(d, /Plants make their own food/))), 'the page read aloud');
+  },
+  async 'blocked microphone and a missing key'(on) {
+    const d = await on({ mic: false });
+    await d.page.route('**/api/*', (r) => r.fulfill({ status: 503, json: { error: 'key' } }));
+    await d.page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
+    await setUp(d, /Busy reader/);
+    await d.page.getByText('The Brass Lamp').first().click();
+    await d.page.waitForSelector('.sen.here');
+    await d.page.getByText('Using this phone’s voice').first().waitFor();
+    await d.page.locator('.talk').click();
+    const allow = d.page.getByRole('button', { name: 'Allow the microphone' });
+    await allow.click({ timeout: 3000 }).catch(() => {});
+    await d.page.getByText('The microphone is blocked').first().waitFor();
+    await d.page.locator('.quietnote').getByRole('button', { name: 'Type instead' }).click();
+    await d.page.locator('.typing input').fill('Why did she keep it?');
+    await d.page.keyboard.press('Enter');
+    await d.page.getByText('Talking is unavailable just now').first().waitFor();
+  },
+};
+
+const wanted = process.argv.slice(2);
+const results = await Promise.all(Object.entries(flows).filter(([n]) => !wanted.length || wanted.some((w) => n.includes(w))).map(async ([name, f], i) => {
+  const open = [], began = Date.now();
+  try {
+    await f(async (o) => { const d = await device(browser, server.url, o); open.push(d); return d; });
+    const errors = open.flatMap((d) => d.log.errors);
+    if (errors.length) throw new Error(`Errors in the page: ${errors.slice(0, 3).join(' | ')}`);
+    return `ok    ${name} (${((Date.now() - began) / 1000).toFixed(0)} s)`;
+  } catch (e) {
+    const d = open[0];
+    if (d) await d.page.screenshot({ path: `${OUT}/fail-${i}.png` }).catch(() => {});
+    process.exitCode = 1;
+    return `FAIL  ${name}\n      ${e.message.split('\n').slice(0, 3).join(' ')}\n      at ${await at(d).catch(() => '?')}, spoken last: ${d?.log.spoken.slice(-6).join(' / ')}\n      errors: ${d?.log.errors.slice(0, 3).join(' | ')} [shots/fail-${i}.png]`;
+  } finally { await Promise.all(open.map((d) => d.ctx.close())); }
+}));
+console.log(results.join('\n'));
+await browser.close();
+server.stop();
