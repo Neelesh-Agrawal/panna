@@ -24,10 +24,7 @@ One reading engine with five **profiles**. A profile is a set of defaults (voice
 
 **Pitch (decided 25 Dec): "Walk, talk, listen."** Read any book with no typing and no screen: just listen and talk, in 11 Indian languages. What every profile shares is that the reader is busy or can't look at the screen: walking, commuting, cooking, low vision, tired eyes. The profiles are presets of that one idea, not separate audiences. There is no blind tester for the video, so the demo shows a commuter with earphones plus the Listen only profile working with the screen off.
 
-**Night 2 additions (26 Dec):**
-- **Hands-free mode:** the whole book controlled by earphone buttons and voice, with the screen locked (Media Session plus a wake-lock option). This is the core demo moment.
-- **Read in a loved one's voice (Should):** a parent records 30 seconds of their own voice (clear consent, own voice only) and Panna reads a child's book in it, using Sarvam Instant Voice Cloning (Content Studio, the 7th product). Check the docs and terms first.
-- A 30-second screen recording for posts; the feedback form with the sarvam-105b JSON-mode finding; the beta TTS voice as an option if its terms allow.
+The remaining build, night by night, is in section 7.
 
 ## 2. Languages
 
@@ -294,43 +291,33 @@ Rules: never generate audio for the whole book; cache all audio; use short test 
 
 Each night ends with: tests pass, **commit and push before midnight IST**, deploy to Vercel, and a leaderboard update by about 9 PM.
 
-### Night 1 (25 Dec): the book plays
-- [ ] Vite + React + TypeScript PWA, deployed to Vercel; public GitHub repo; `.env.example`; `.gitignore` includes `.env`.
-- [ ] `/api/tts` with Bulbul v4 Flash; `/api/scan` with Document AI (**Started**: the repo calls a Sarvam API).
-- [ ] Upload a PDF with text → chapters → sentences → saved in IndexedDB.
-- [ ] Design tokens (colours, type, spacing), self-hosted fonts, light and night themes (section 4b).
-- [ ] Player: play, pause, next and previous sentence, speed, highlight, prefetch and cache, Media Session headphone controls.
-- [ ] Screenshots of the player on a phone and a laptop in both themes, shown to the user for approval.
-- [ ] Check: a 3-chapter sample PDF in Hindi and one in English play on an Android phone with headphones.
-- [ ] Post 1: a short clip of a Hindi page being read aloud.
+**Status on 25 Dec:** the first full version is built (everything in section 3 except voice cloning and hands-free pocket mode). It is public, deployed at https://panna-flax.vercel.app with the key set, and passes 9 of 9 live Sarvam checks. Menus are in all 11 languages. Two X posts and the first leaderboard update are in. What remains is proving it on real phones, the two features that set Panna apart, and the story.
 
-### Night 2 (26 Dec): talk to it
-- [ ] `/api/stt` with Saaras v4; tap, Space or headphone button → listen → transcribe.
-- [ ] Intent rules plus Prism fallback; commands: pause, resume, chapter, repeat, speed, meaning, explain, question, save.
-- [ ] `/api/ask` with answers grounded in the book, spoken back, then resume.
-- [ ] Scan a page: camera, automatic photo, Document AI, retake guidance.
-- [ ] EPUB upload.
-- [ ] Check: by voice only, "go to chapter 2", "what does X mean", "save this" on a real phone. **Building** (core feature works on the live link).
+### Night 2 (26 Dec): hands-free, and proven on a real phone
+1. **Real phone check, first (user, 20 minutes, Android Chrome with earphones):** open the live link and use the Hindi sample: play, then tap and ask a question, save a line, tell it back, scan a printed page. Note anything that feels slow, wrong or unclear. Check the menus in Tamil and Malayalam for labels that overflow. Fix what is found before building anything new.
+2. **Pocket mode (the main demo moment):** the phone is locked in a pocket and earphones do everything.
+   - Play/pause on the earphones = pause and resume; next/previous = sentence forward and back (Media Session, already wired: test it with the screen off).
+   - **Double-press play/pause = "I want to talk":** two pause/play actions within about 700 ms start listening. Test whether Chrome on Android keeps the microphone working with the screen off. If it does not, fall back to a Screen Wake Lock with a near-black "pocket screen" (screen on, dimmed, tap anywhere to talk), and say so honestly in the README.
+   - A "pocket mode" switch in the player and in the Listen only profile; spoken confirmations stay very short.
+   - A browser test with a fake Media Session and fake microphone; a real phone test by the user.
+3. **Check tell-back judging with real Prism:** in the screenshots, one quoted sentence is used as evidence for three points. With live replies, make sure each covered point is supported by the reader's own words, and that weak matches count as "partly".
+4. **Posts (up to 5 a day, 4 points each):** a 20–30 second screen recording of asking a question by voice and hearing the answer; a Tamil or Bengali clip showing the 11 languages; a short developer post on the sarvam-105b JSON-mode finding and the workaround.
+5. **Product feedback form (10 points, once):** the sarvam-105b `json_schema` placeholder replies; the 60-a-minute translate limit when making 381 menu lines; anything found on the phone.
+6. Commit and push before midnight IST; send a leaderboard update with what changed.
 
-### Night 3 (27 Dec): remember
-- [ ] Tell back: key points, recording, Prism judging, feedback quoting the user's words, quote check.
-- [ ] Recall cards, Leitner review on opening, "remind me tomorrow".
-- [ ] Saved screen.
-- [ ] Post 2: a clip of the tell-back feedback.
+### Night 3 (27 Dec): read in a loved one's voice
+- **Sarvam Instant Voice Cloning (7th product, +5 points):** a parent reads a 10–15 second passage in the app; Panna creates the voice (`POST /voices/create`, beta) and reads the child's book in it. Read https://docs.sarvam.ai/api/api-guides-tutorials/voice-cloning/overview.md first.
+- **Consent and safety are part of the feature:** only your own voice; Sarvam's consent sentence shown and agreed before recording; the voice is labelled with the reader's name; a "delete my voice" button that also deletes it at Sarvam; demo voices deleted after 7 days; only a few voices at a time (the Starter plan keeps 50 for the whole account).
+- The beta TTS model as an optional voice, only if its terms allow it in a public repo.
+- Posts: the loved-one voice clip.
 
-### Night 4 (28 Dec): everyone, every language, and real users
-- [ ] Profiles and onboarding (with app language); Child spelling practice; Elderly and Learns by listening presets.
-- [ ] All 11 languages: strings generated, fonts bundled, a voice chosen per language; "read this in Tamil" (3.9).
-- [ ] Check: one short page read and one question answered in each of the 11 languages (scripted, with mocked audio where possible, to save credits).
-- [ ] "Where was I" recap.
-- [ ] **Test with one or two blind readers** with TalkBack on their own phones; fix what they hit.
-- [ ] Fill in the Sarvam product feedback form with real issues met.
+### Night 4 (28 Dec, home): polish and video
+- Fix everything from the phone tests; a native speaker checks Tamil and one more language.
+- Record the demo video (section 8, updated for walk-talk-listen and pocket mode).
+- README with a human story at the top (why Panna, from the work on Awaaz Pariksha), plus the demo video and live link.
 
-### Night 5 (29 Dec): ship
-- [ ] Polish, fix bugs, check offline fallback to the phone's voice.
-- [ ] States gallery complete; every state in section 4b checked in both themes; screenshots at all 8 viewports.
-- [ ] README: what it is, who it is for, setup steps, Sarvam products used, live link, video.
-- [ ] 2-minute demo video (script below). Final commit; **Shipped**. Submit on Discord by 9 PM.
+### Night 5 (29 Dec): ship by 9 PM
+- Final checks at all 8 sizes and in both themes, final commit, **Shipped**, final submission on Discord.
 
 Night 1–3 code must already take the language from settings (no hard-coded Hindi), so night 4 only adds strings and voices.
 
