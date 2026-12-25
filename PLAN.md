@@ -22,7 +22,12 @@ One reading engine with five **profiles**. A profile is a set of defaults (voice
 | **Elderly** | Weak eyesight, not comfortable with apps | Slower voice, very large text, few buttons, the same voice commands |
 | **Learns by listening** (dyslexia, finds reading hard) | Can see, but reading is hard | The sentence being read is highlighted in large, well-spaced text; read and listen together |
 
-**For the demo, show two profiles fully: Listen only and Busy reader.** The other three are presets that change settings and should take at most one evening together.
+**Pitch (decided 25 Dec): "Walk, talk, listen."** Read any book with no typing and no screen: just listen and talk, in 11 Indian languages. What every profile shares is that the reader is busy or can't look at the screen: walking, commuting, cooking, low vision, tired eyes. The profiles are presets of that one idea, not separate audiences. There is no blind tester for the video, so the demo shows a commuter with earphones plus the Listen only profile working with the screen off.
+
+**Night 2 additions (26 Dec):**
+- **Hands-free mode:** the whole book controlled by earphone buttons and voice, with the screen locked (Media Session plus a wake-lock option). This is the core demo moment.
+- **Read in a loved one's voice (Should):** a parent records 30 seconds of their own voice (clear consent, own voice only) and Panna reads a child's book in it, using Sarvam Instant Voice Cloning (Content Studio, the 7th product). Check the docs and terms first.
+- A 30-second screen recording for posts; the feedback form with the sarvam-105b JSON-mode finding; the beta TTS voice as an option if its terms allow.
 
 ## 2. Languages
 
