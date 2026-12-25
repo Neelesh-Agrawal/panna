@@ -74,6 +74,19 @@ it('drops key points that cite a sentence that is not there', async () => {
   const r = await POST(post({ kind: 'keypoints', lang: 'en-IN', sentences: ['x', 'y', 'z'] }));
   expect((await r.json()).points.map((p: any) => p.point)).toEqual(['a', 'c', 'd']);
   expect(sent[0].json.model).toBe('sarvam-105b');
+  // json_schema mode on sarvam-105b returns placeholders, so the schema goes in the prompt instead.
+  expect(sent[0].json.response_format).toBeUndefined();
+  expect(sent[0].json.messages[0].content).toContain('"points"');
+});
+
+it('retries when sarvam-105b fills the JSON with placeholders', async () => {
+  const { POST } = await import('../api/think');
+  let n = 0;
+  reply = () => chat(n++ ? JSON.stringify({ points: [{ point: 'Meera finds a lamp', sentence: 0 }, { point: 'It was her grandmother\'s', sentence: 1 }, { point: 'Her brother wants to sell it', sentence: 2 }] })
+    : JSON.stringify({ points: [{ point: '...', sentence: 0 }, { point: '...', sentence: 1 }, { point: '...', sentence: 2 }] }));
+  const r = await POST(post({ kind: 'keypoints', lang: 'en-IN', sentences: ['x', 'y', 'z'] }));
+  expect((await r.json()).points[0].point).toBe('Meera finds a lamp');
+  expect(sent).toHaveLength(2);
 });
 
 it('judges with Prism and does not pretend to be sure', async () => {

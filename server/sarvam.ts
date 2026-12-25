@@ -89,25 +89,36 @@ export async function chatJson<T>(o: {
   maxTokens: number;
   check: (v: any) => T | null;
 }): Promise<T> {
+  // On sarvam-105b, json_schema mode returned placeholder values ("..." or "") instead of content
+  // (tested live, 25 Dec 2026). So that model gets the schema in the prompt, and code checks the reply.
+  const strict = o.model !== 'sarvam-105b';
+  const system = strict ? o.system : `${o.system}\nReply with only one JSON object that fits this JSON Schema, with real content in every field:\n${JSON.stringify(o.schema)}`;
   for (let attempt = 0; attempt < 2; attempt++) {
     const r = await sarvam().chat.completionsV2({
       model: o.model,
       messages: [
-        { role: 'system', content: o.system },
+        { role: 'system', content: system },
         { role: 'user', content: o.user },
       ],
       temperature: attempt ? 0.1 : 0.3,
       max_tokens: o.maxTokens,
       // The conversations model never reasons. On sarvam-105b a little thinking helps pick key points.
-      ...(o.model === 'sarvam-105b' ? { reasoning_effort: 'low' as const } : {}),
-      response_format: { type: 'json_schema', json_schema: { name: o.name, schema: o.schema, strict: true } },
+      ...(strict ? { response_format: { type: 'json_schema' as const, json_schema: { name: o.name, schema: o.schema, strict: true } } } : { reasoning_effort: 'low' as const }),
       stream: false,
     });
     const value = parseJson(r.choices?.[0]?.message?.content);
-    const ok = value === undefined ? null : o.check(value);
+    const ok = value === undefined || hasPlaceholder(value) ? null : o.check(value);
     if (ok !== null) return ok;
   }
   throw new Fail(502, 'answer', 'The reply did not fit the expected shape');
+}
+
+/** True when any text in the reply is empty or only dots, as a model's template filler would be. */
+export function hasPlaceholder(v: unknown): boolean {
+  if (typeof v === 'string') return /^[\s.…]*$/.test(v);
+  if (Array.isArray(v)) return v.some(hasPlaceholder);
+  if (v && typeof v === 'object') return Object.values(v).some(hasPlaceholder);
+  return false;
 }
 
 export function parseJson(raw: unknown): unknown {
