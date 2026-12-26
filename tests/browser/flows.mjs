@@ -154,6 +154,51 @@ const flows = {
     ok((await book(d)).source === 'scan', 'a scanned book');
     ok(said(d, /Plants make their own food/) || (await until('reads the page', () => said(d, /Plants make their own food/))), 'the page read aloud');
   },
+  async 'pocket mode: earphones only, touches ignored'(on) {
+    const d = await on({});
+    // Stand-ins for the earphone button (Media Session) and the screen lock, which a test browser lacks.
+    await d.page.addInitScript(() => {
+      window.__media = {};
+      const ms = navigator.mediaSession, real = ms.setActionHandler.bind(ms);
+      ms.setActionHandler = (a, f) => { window.__media[a] = f; try { real(a, f); } catch { /* fine */ } };
+      window.__locks = 0;
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { window.__locks++; const l = new EventTarget(); l.released = false; l.release = async () => { if (!l.released) { l.released = true; window.__locks--; } }; return l; } } });
+    });
+    await d.page.reload();
+    await setUp(d, /Busy reader/);
+    await d.page.getByText('The Brass Lamp').first().click();
+    await d.page.waitForSelector('.sen.here');
+    const playing = () => d.page.locator('.playbig[aria-label="Pause"]').count();
+    if (!(await until('starts by itself', playing, 4000).catch(() => 0))) await d.page.locator('.playbig').click();
+    await until('reading', playing);
+    await d.page.getByRole('button', { name: 'More', exact: true }).click();
+    await d.page.getByRole('button', { name: /Pocket mode/ }).click();
+    await d.page.locator('.pocket').waitFor();
+    await until('explains pocket mode', () => said(d, /^Pocket mode\. You can put the phone away/));
+    ok(await d.page.evaluate(() => window.__locks) === 1, 'the screen kept awake');
+    const state = () => d.page.locator('.pocket-state').textContent();
+    await until('reads on in the pocket', async () => (await state()) === 'Reading');
+    await d.page.mouse.click(200, 420); // cloth brushing the screen
+    await d.page.waitForTimeout(900);
+    ok((await state()) === 'Reading' && !(await rows(d.page, 'saved')).length, 'a touch that does nothing');
+    const press = () => d.page.evaluate(() => window.__media.pause());
+    await press(); await press();
+    await until('two presses pause', async () => (await state()) === 'Paused');
+    d.hears.splice(0, 9, 'save this');
+    await press();
+    await until('one press listens, even when paused', async () => d.log.heard > 0);
+    await until('and saves', async () => (await rows(d.page, 'saved')).length === 1);
+    await until('done talking', async () => (await state()) === 'Paused');
+    await press(); await press();
+    await until('two presses go on', async () => (await state()) === 'Reading');
+    await d.page.mouse.move(200, 420);
+    await d.page.mouse.down();
+    await d.page.waitForTimeout(2300);
+    await d.page.mouse.up();
+    await until('a long hold leaves', async () => !(await d.page.locator('.pocket').count()));
+    await until('says so', () => said(d, /^Pocket mode is off\.$/));
+    ok(await d.page.evaluate(() => window.__locks) === 0, 'the screen lock let go');
+  },
   async 'blocked microphone and a missing key'(on) {
     const d = await on({ mic: false });
     await d.page.route('**/api/*', (r) => r.fulfill({ status: 503, json: { error: 'key' } }));

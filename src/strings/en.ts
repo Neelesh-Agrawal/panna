@@ -23,7 +23,7 @@ export const en = {
   'name.title': 'What should we call this reader?', 'name.label': 'Name (optional)',
 
   'lib.title': 'Your books', 'lib.continue': 'Continue reading', 'lib.add': 'Add a book', 'lib.addFile': 'Choose a PDF or EPUB', 'lib.scan': 'Scan a page', 'lib.sample': 'Try a short sample',
-  'lib.sampleEn': 'The Brass Lamp, a story in English', 'lib.sampleHi': 'पौधों की रसोई, a science lesson in Hindi',
+  'lib.sampleEn': '{title}, a story in English', 'lib.sampleHi': '{title}, a science lesson in Hindi',
   'lib.search': 'Search your books', 'lib.today': '{n} minutes today', 'lib.streak': '{n} days in a row', 'lib.left': 'about {n} min left', 'lib.chapterOf': 'Chapter {n} of {total}', 'lib.new': 'New', 'lib.finished': 'Finished', 'lib.delete': 'Delete {title}', 'lib.openBook': 'Open {title}',
   'lib.drop': 'Drop the book here',
   'lib.say': 'Your library. Say continue, scan a page, my saved, or open and the name of a book.',
@@ -43,6 +43,12 @@ export const en = {
   'talk.help': 'You can say: stop, go on, repeat, chapter two, faster, what does this word mean, explain this, save this, help me remember this, where was I, or test me.',
   'talk.habit': 'You have listened for {n} minutes today.', 'talk.meant': 'Did you mean: {what}?',
   'in.pause': 'stop reading', 'in.resume': 'go on reading', 'in.next': 'the next sentence', 'in.back': 'repeat that', 'in.chapter': 'go to another chapter', 'in.faster': 'read faster', 'in.slower': 'read slower', 'in.meaning': 'the meaning of a word', 'in.explain': 'explain this part', 'in.question': 'a question about the book', 'in.save': 'save this', 'in.remember': 'help you remember this', 'in.recap': 'where you were', 'in.tellback': 'tell it back', 'in.spell': 'spell a word', 'in.translate': 'hear it in another language', 'in.library': 'open your library', 'in.scan': 'scan a page', 'in.review': 'go over what you are remembering', 'in.help': 'hear what you can say',
+  "in.pocket": "pocket mode",
+  "pk.row": "Pocket mode", "pk.rowHint": "Earphones only, with the screen dark", "pk.title": "In your pocket",
+  "pk.on": "Pocket mode. You can put the phone away. Press your earphone button once to talk, and twice to stop or go on.",
+  "pk.onNoLock": "Pocket mode. Press your earphone button once to talk, and twice to stop or go on. Keep the screen on so the phone keeps listening.",
+  "pk.off": "Pocket mode is off.", "pk.leave": "Leave pocket mode", "pk.keepOn": "Keep the screen on so the phone keeps listening.", "pk.once": "Press once to talk", "pk.twice": "Press twice to stop or go on", "pk.hold": "Hold anywhere for two seconds to leave",
+  "pk.reading": "Reading", "pk.paused": "Paused", "pk.listening": "Listening", "pk.thinking": "Thinking", "pk.speaking": "Speaking",
   'talk.whichChapter': 'Which chapter? Say its number.', 'talk.whichLang': 'Which language?', 'talk.whichWord': 'Which word?',
   'talk.cardFallback': 'What was the line you saved from {chapter}?',
 

@@ -156,3 +156,26 @@
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 16px; } .gallery .cell { background: var(--paper); color: var(--ink); border: 1px solid var(--line); padding: 0.5rem 1.1rem; border-radius: 6px; } .gallery code { color: var(--ink-2); font-size: 0.8125rem; }
 .panelset { background: var(--paper); color: var(--ink); padding: 1.5rem; }
 @media (min-width: 64em) { .masthead { justify-content: flex-end; } .masthead .wordmark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } } /* the side rail already carries the name */
+
+/* Pocket mode: the screen is kept on but nearly black, and touches do nothing but the long hold. */
+.pocket { position: fixed; inset: 0; z-index: 40; background: #0c0b09; color: #a79e8f; display: grid; grid-template-rows: 1fr auto auto; padding: max(24px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom)); touch-action: none; user-select: none; -webkit-user-select: none; animation: fade 0.4s var(--ease);
+  --ink: #c9c0b1; --ink-2: #7d7568; --indigo: #9faef0; }
+.pocket-mid { align-self: center; justify-self: center; display: grid; justify-items: center; gap: 14px; text-align: center; max-width: 30rem; }
+.pocket-mark { width: 30px; height: 30px; color: #5a5348; }
+.pocket-state { margin: 0; font: 380 clamp(2rem, 7vw, 2.75rem)/1.1 var(--serif); color: #d8cfbf; letter-spacing: -0.01em; }
+.pocket-line { height: 34px; width: min(300px, 70vw); color: var(--indigo); }
+.pocket-line svg { width: 100%; height: 100%; }
+.pocket-book { margin: 0; font-family: var(--serif); font-size: 1.0625rem; color: #a79e8f; }
+.pocket-book small { display: block; font-family: var(--ui); font-size: 0.875rem; color: #8d8577; margin-top: 4px; }
+.pocket-how { list-style: none; margin: 0 auto 22px; padding: 0; display: grid; gap: 10px; width: min(100%, 26rem); }
+.pocket-how li { display: flex; gap: 14px; align-items: baseline; border-top: 1px solid #24211c; padding-top: 10px; font-size: 1rem; color: #a79e8f; }
+.pocket-how b { font: 500 1rem var(--ui); color: #d8cfbf; min-width: 2ch; }
+.pocket-how .pocket-warn { color: #d0a35a; border-top-color: #3a3023; }
+.pocket-hold { margin: 0; display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 0.875rem; color: #8d8577; }
+.pocket-ring { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #3a352d; background: conic-gradient(#9faef0 var(--held, 0%), transparent 0); transition: --held 0s; }
+.pocket-hold.on { color: #c9c0b1; }
+.pocket-hold.on .pocket-ring { animation: hold 2s linear forwards; }
+@property --held { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes hold { to { --held: 100%; } }
+@media (prefers-reduced-motion: reduce) { .pocket { animation: none; } .pocket-hold.on .pocket-ring { animation-duration: 2s; } }
+@keyframes fade { from { opacity: 0; } }

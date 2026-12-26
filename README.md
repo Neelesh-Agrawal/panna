@@ -14,6 +14,7 @@ It was made first for people who cannot see the page. In the *Listen only* profi
 | Save and remember | Saved lines become questions that come back after 1, 3, 7 and 21 days |
 | Tell it back | Say what the chapter was about. Panna quotes what you got right and saves what you missed for later |
 | Scan | Point the phone at a page. It tells you to move up, down, left or right, and takes the photo itself |
+| Pocket mode | Put the phone away. Press the earphone button once to talk, twice to stop or go on. The screen stays dark and ignores touches; hold it for two seconds to leave |
 
 ## Sarvam products used
 
@@ -48,7 +49,7 @@ To deploy, import the repository in Vercel and add `SARVAM_API_KEY` as an enviro
 ## Tests
 
 - `npm test`: sentence splitting, chapters, commands, review dates, quote checks, and the exact requests sent to Sarvam.
-- `npm run check:flows`: whole journeys in real Chrome, including the *Listen only* one with a single tap.
+- `npm run check:flows`: whole journeys in real Chrome, including the *Listen only* one with a single tap, and pocket mode driven only by the earphone button.
 - `npm run check:screens`: every screen at eight sizes, by day and by night, checked for overflow, small targets and contrast.
 
 The browser checks are a **scripted harness**: Chrome's microphone plays a recording and the replies are fixed. They show that the app behaves. They do not show how well speech is recognised in a noisy room, or how Panna works with TalkBack on a real phone.

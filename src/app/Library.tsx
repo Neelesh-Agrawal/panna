@@ -131,8 +131,8 @@ export function Library() {
             <li><button type="button" className="row" onClick={choose}><Icon name="file" /><span>{t('lib.addFile')}</span></button></li>
             <li><button type="button" className="row" onClick={() => go({ at: 'scan' })}><Icon name="camera" /><span>{t('lib.scan')}</span></button></li>
           </>}
-          {!books.some((b) => b.source === 'sample' && b.lang === 'en-IN') && <li><button type="button" className="row" onClick={() => void sample('en')}><Icon name="headphones" /><span>{t('lib.sampleEn')}</span></button></li>}
-          {!books.some((b) => b.source === 'sample' && b.lang === 'hi-IN') && <li><button type="button" className="row" onClick={() => void sample('hi')}><Icon name="headphones" /><span>{t('lib.sampleHi')}</span></button></li>}
+          {!books.some((b) => b.source === 'sample' && b.lang === 'en-IN') && <li><button type="button" className="row" onClick={() => void sample('en')}><Icon name="headphones" /><span>{t('lib.sampleEn', { title: 'The Brass Lamp' })}</span></button></li>}
+          {!books.some((b) => b.source === 'sample' && b.lang === 'hi-IN') && <li><button type="button" className="row" onClick={() => void sample('hi')}><Icon name="headphones" /><span>{t('lib.sampleHi', { title: 'पौधों की रसोई' })}</span></button></li>}
           {books.length === 1 && <li><button type="button" className="row" onClick={() => void remove(now)}><Icon name="trash" /><span>{t('lib.delete', { title: now.title })}</span></button></li>}
         </ul>
       </section>

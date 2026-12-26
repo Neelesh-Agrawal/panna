@@ -9,7 +9,9 @@ import { go, toast, useApp, useT } from './store';
 import { SPEEDS } from '../profiles/presets';
 import * as player from '../engine/player';
 import { usePlayer } from '../engine/player';
-import { askRecap, cancel, interrupt, typed, useTalk } from '../engine/talk';
+import { askRecap, cancel, enterPocket, interrupt, typed, useTalk } from '../engine/talk';
+import { pocketOff } from '../engine/pocket';
+import { PocketScreen } from './Pocket';
 import { saveHere, unsave } from '../memory/keep';
 import { InkLine, Picks, Sheet, StateNote, useMainFocus } from '../ui/kit';
 import { Icon } from '../ui/icons';
@@ -49,7 +51,7 @@ export function Reader({ id }: { id: string }) {
 
   useEffect(() => {
     void player.openBook(id).then((ok) => { if (!ok && usePlayer.getState().book?.id !== id) setGone(true); });
-    return () => { cancel(); player.pause(); };
+    return () => { cancel(); pocketOff(); player.pause(); };
   }, [id]);
 
   const kept = useLiveQuery(() => db.saved.where('bookId').equals(id).filter((x) => x.ch === ch).toArray(), [id, ch]);
@@ -148,12 +150,14 @@ export function Reader({ id }: { id: string }) {
         </div>
       </section>
 
+      <PocketScreen />
       {sheet === 'chapters' && <Sheet title={t('pl.chapters')} onClose={() => setSheet(null)}>{book.oneChapter && <StateNote id="noChapters" />}<Contents after={() => setSheet(null)} /></Sheet>}
       {sheet === 'speed' && <Sheet title={t('pl.speed')} onClose={() => setSheet(null)}><Picks label={t('pl.speed')} value={profile.settings.rate} options={[...new Set([...SPEEDS, profile.settings.rate])].sort((a, b) => a - b).map((v) => ({ v, label: `${v}×` }))} onPick={(v) => player.setRate(v)} /></Sheet>}
       {sheet === 'type' && <TypeSheet onClose={() => setSheet(null)} />}
       {sheet === 'more' && (
         <Sheet title={t('act.more')} onClose={() => setSheet(null)}>
           <ul className="rows">
+            <li><button type="button" className="row" onClick={() => { const r = player.isReading(); setSheet(null); void enterPocket(r); }}><Icon name="headphones" /><span>{t('pk.row')}<small className="quiet">{t('pk.rowHint')}</small></span></button></li>
             <li><button type="button" className="row" onClick={() => go({ at: 'tell', id })}><Icon name="pencil" /><span>{t('pl.tell')}</span></button></li>
             <li><button type="button" className="row" onClick={() => { setSheet(null); void askRecap(); }}><Icon name="page" /><span>{t('pl.recap')}</span></button></li>
             <li><button type="button" className="row" onClick={player.back15}><Icon name="again" /><span>{t('pl.back15')}</span></button></li>

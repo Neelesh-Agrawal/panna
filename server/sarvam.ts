@@ -101,7 +101,8 @@ export async function chatJson<T>(o: {
         { role: 'user', content: o.user },
       ],
       temperature: attempt ? 0.1 : 0.3,
-      max_tokens: o.maxTokens,
+      // Its thinking counts against max_tokens: with too little room the answer itself came back empty.
+      max_tokens: strict ? o.maxTokens : Math.max(o.maxTokens, 8000),
       // The conversations model never reasons. On sarvam-105b a little thinking helps pick key points.
       ...(strict ? { response_format: { type: 'json_schema' as const, json_schema: { name: o.name, schema: o.schema, strict: true } } } : { reasoning_effort: 'low' as const }),
       stream: false,
@@ -113,12 +114,15 @@ export async function chatJson<T>(o: {
   throw new Fail(502, 'answer', 'The reply did not fit the expected shape');
 }
 
-/** True when any text in the reply is empty or only dots, as a model's template filler would be. */
+/**
+ * True when the reply looks like a model's template filler: any text that is only dots, or every text
+ * empty. A single empty string can be a real answer ("nothing fits"), so that alone is fine.
+ */
 export function hasPlaceholder(v: unknown): boolean {
-  if (typeof v === 'string') return /^[\s.…]*$/.test(v);
-  if (Array.isArray(v)) return v.some(hasPlaceholder);
-  if (v && typeof v === 'object') return Object.values(v).some(hasPlaceholder);
-  return false;
+  const all: string[] = [];
+  const walk = (x: unknown) => { if (typeof x === 'string') all.push(x); else if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
+  walk(v);
+  return all.some((s) => /^\s*[.…]{2,}\s*$/.test(s)) || (all.length > 0 && all.every((s) => !s.trim()));
 }
 
 export function parseJson(raw: unknown): unknown {

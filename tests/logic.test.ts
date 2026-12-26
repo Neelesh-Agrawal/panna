@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { splitSentences } from '../src/books/sentences';
 import { buildChapters, isChapterHeading } from '../src/books/chapters';
 import { looksGarbled, toBlocks } from '../src/books/pdf';
@@ -7,6 +7,7 @@ import { detectLang } from '../src/books/lang';
 import { parseIntent, yesNo } from '../src/engine/intents';
 import { dayFrom, isDue, schedule } from '../src/memory/leitner';
 import { checkQuote } from '../src/memory/quotecheck';
+import { presses } from '../src/engine/pocket';
 
 describe('sentences', () => {
   it('splits English and keeps abbreviations, initials and decimals whole', () => {
@@ -75,6 +76,7 @@ describe('commands', () => {
     ['test me', { name: 'tellback' }], ['main batata hoon kya samjha', { name: 'tellback' }],
     ['elephant ki spelling?', { name: 'spell', word: 'elephant' }], ['spell beautiful', { name: 'spell', word: 'beautiful' }],
     ['is chapter ko Hindi mein padho', { name: 'translate', lang: 'hi-IN' }], ['read this in Tamil', { name: 'translate', lang: 'ta-IN' }], ['original', { name: 'original' }],
+    ['pocket mode', { name: 'pocket' }], ['jeb mein', { name: 'pocket' }], ['पॉकेट मोड', { name: 'pocket' }], ['exit pocket mode', { name: 'pocket' }],
     ['aaj kitna padha?', { name: 'habit' }], ['sleep timer 30 minutes', { name: 'sleep', n: 30 }], ['open the lamp', { name: 'open', word: 'the lamp' }],
   ];
   it.each(cases)('%s', (said, want) => expect(parseIntent(said)).toEqual(want));
@@ -124,5 +126,19 @@ describe('PDF pages', () => {
   it('notices Hindi that has lost its joined letters', () => {
     expect(looksGarbled('\u0905\u0000\u093e\u092f 1 '.repeat(5))).toBe(true);
     expect(looksGarbled('\u0905\u0927\u094d\u092f\u093e\u092f 1 '.repeat(5))).toBe(false);
+  });
+});
+
+describe('earphone presses in pocket mode', () => {
+  it('tells one press from two, and waits only for the gap', () => {
+    vi.useFakeTimers();
+    const got: string[] = [];
+    const press = presses(() => got.push('one'), () => got.push('two'), 450);
+    press(); vi.advanceTimersByTime(449); expect(got).toEqual([]);
+    vi.advanceTimersByTime(1); expect(got).toEqual(['one']);
+    press(); vi.advanceTimersByTime(200); press(); expect(got).toEqual(['one', 'two']);
+    vi.advanceTimersByTime(1000); expect(got).toEqual(['one', 'two']);
+    press(); press(); press(); vi.advanceTimersByTime(500); expect(got).toEqual(['one', 'two', 'two', 'one']);
+    vi.useRealTimers();
   });
 });

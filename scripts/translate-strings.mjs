@@ -1,6 +1,7 @@
 // Makes the menus for the nine other languages with Sarvam Translate, one file per language:
 //   npm run strings            every language that has no file yet
 //   npm run strings -- ta te   only these, replacing what is there
+//   npm run strings -- --missing   in every file, only the lines not translated yet (new menu text)
 // Needs SARVAM_API_KEY in .env. The result is machine-translated: have a native speaker read it.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { loadEnv, runnerImport } from 'vite';
@@ -14,8 +15,9 @@ const { en } = (await runnerImport('./src/strings/en.ts')).module;
 const all = ['bn-IN', 'gu-IN', 'kn-IN', 'ml-IN', 'mr-IN', 'od-IN', 'pa-IN', 'ta-IN', 'te-IN'];
 const dir = 'src/strings/generated';
 mkdirSync(dir, { recursive: true });
-const asked = process.argv.slice(2);
-const langs = asked.length ? all.filter((l) => asked.includes(l.slice(0, 2))) : all.filter((l) => !existsSync(`${dir}/${l.slice(0, 2)}.ts`));
+const missing = process.argv.includes('--missing');
+const asked = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const langs = asked.length ? all.filter((l) => asked.includes(l.slice(0, 2))) : missing ? all : all.filter((l) => !existsSync(`${dir}/${l.slice(0, 2)}.ts`));
 
 // Blanks such as {title} become numbers in brackets while translating, then are put back.
 const hide = (s) => { const names = []; return [s.replace(/\{(\w+)\}/g, (m) => `[${names.push(m)}]`), names]; };
@@ -51,10 +53,13 @@ async function batch(keys, lang, out) {
   for (const k of missed) { const v = await one(en[k], lang); if (v) out[k] = v; } // lines that came back out of shape go one at a time
 }
 for (const lang of langs) {
-  const keys = Object.keys(en).filter((k) => !k.startsWith('gal.')), out = {};
+  const keys = Object.keys(en).filter((k) => !k.startsWith('gal.'));
+  const file = `${dir}/${lang.slice(0, 2)}.ts`;
+  const out = missing && existsSync(file) ? { ...(await runnerImport(`./${file}`)).module.strings } : {};
+  const todo = keys.filter((k) => !out[k]);
   const groups = [[]];
-  for (const k of keys) { const g = groups.at(-1); if (g.length && (g.length >= 12 || g.reduce((a, x) => a + en[x].length, 0) + en[k].length > 700)) groups.push([k]); else g.push(k); }
-  for (const g of groups) await batch(g, lang, out);
+  for (const k of todo) { const g = groups.at(-1); if (g.length && (g.length >= 12 || g.reduce((a, x) => a + en[x].length, 0) + en[k].length > 700)) groups.push([k]); else g.push(k); }
+  for (const g of groups) if (g.length) await batch(g, lang, out);
   const lines = keys.filter((k) => out[k]).map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(out[k])},`);
   writeFileSync(`${dir}/${lang.slice(0, 2)}.ts`, `// Machine-translated by Sarvam Translate (scripts/translate-strings.mjs). Review needed by a native speaker.\nexport const strings = {\n${lines.join('\n')}\n};\n`);
   console.log(lang, `${lines.length} of ${keys.length}`);

@@ -66,7 +66,9 @@ async function tour([width, height], scheme) {
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
     await page.getByRole('button', { name: 'Type instead' }).first().click(); await page.locator('.typing input').fill('Why did she keep the lamp?'); await snap('09-type');
     await page.keyboard.press('Enter'); await page.waitForSelector('.margin .marginalia', { state: 'attached' }); await page.waitForTimeout(1500); await snap('10-reader-answer');
-    await page.getByRole('button', { name: 'More', exact: true }).click(); await snap('11-more'); await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'More', exact: true }).click(); await snap('11-more');
+    await page.getByRole('button', { name: /Pocket mode/ }).click(); await page.waitForSelector('.pocket'); await page.waitForTimeout(600); await snap('11b-pocket');
+    await page.keyboard.press('Escape'); await until('pocket closed', async () => !(await page.locator('.pocket').count()));
     await until('sheet closed', async () => !(await page.locator('dialog[open]').count()));
     await visit('#/library', '.now'); await snap('12-library');
     await visit('#/saved', '.keepsakes'); await snap('13-saved');

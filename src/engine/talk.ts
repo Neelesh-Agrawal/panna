@@ -15,6 +15,7 @@ import { usePlayer } from './player';
 import { sound } from './sounds';
 import { spellOut } from './spell';
 import { book as reader, panna } from './voice';
+import { pocketOff, pocketOn, presses, usePocket } from './pocket';
 
 /**
  * The conversation. A "turn" is one exchange; starting a new one makes everything still running from
@@ -153,7 +154,27 @@ export function headphone() {
   if (player.isReading() || get().phase !== 'idle' || !usePlayer.getState().book || screenTap) return interrupt();
   void player.play();
 }
-player.whenHeadphone(headphone);
+/** Pocket mode: one press always talks (even when paused), two presses pause or go on, with nothing said in between. */
+const pocketPress = presses(() => interrupt(), () => {
+  const reading = player.isReading();
+  begin();
+  wasReading = false;
+  if (reading) { player.pause(); announce(t('pl.pause')); } else void player.play();
+});
+player.whenHeadphone(() => (usePocket.getState().on ? pocketPress() : headphone()));
+
+/** Goes into pocket mode, says how it works, and carries on reading if it was reading. */
+export async function enterPocket(resume = player.isReading()) {
+  player.pause();
+  const n = begin();
+  await pocketOn();
+  if (!(await say(t(usePocket.getState().awake ? 'pk.on' : 'pk.onNoLock')))) return;
+  if (live(n) && resume) void player.play();
+}
+export async function leavePocket() {
+  pocketOff();
+  await say(t('pk.off'));
+}
 
 async function converse(n: number, waiting: boolean): Promise<void> {
   for (let misses = 0; ;) {
@@ -254,7 +275,7 @@ const oneMore = async (key: Key) => { if (!(await say(t(key)))) return null; ret
 
 async function act(intent: Intent, h: Said, n: number): Promise<Out> {
   const { book: b, ch, s } = usePlayer.getState();
-  const needs: IntentName[] = ['resume', 'next', 'back', 'chapter', 'meaning', 'explain', 'question', 'save', 'remember', 'recap', 'tellback', 'translate', 'original', 'sleep'];
+  const needs: IntentName[] = ['pocket', 'resume', 'next', 'back', 'chapter', 'meaning', 'explain', 'question', 'save', 'remember', 'recap', 'tellback', 'translate', 'original', 'sleep'];
   if (!b && needs.includes(intent.name)) {
     if (intent.name === 'resume') { const last = await lastBook(); if (last) { await openAndRead(last.id); return 'moved'; } }
     if (!b && useApp.getState().route.at === 'review') return 'missed';
@@ -302,6 +323,7 @@ async function act(intent: Intent, h: Said, n: number): Promise<Out> {
       return 'go';
     }
     case 'original': player.hearIn(null); return 'go';
+    case 'pocket': if (usePocket.getState().on) { await leavePocket(); return 'same'; } void enterPocket(wasReading); return 'moved';
     case 'library': go({ at: 'library' }); return 'moved';
     case 'scan': go({ at: 'scan' }); return 'moved';
     case 'saved': go({ at: 'saved' }); return 'moved';
