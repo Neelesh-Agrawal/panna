@@ -1,6 +1,6 @@
 // npm run check:flows — whole journeys through the app, all at once, each on its own fresh device.
 // "Spoken" here means a scripted harness: Chrome's microphone plays a recording, and speech to text returns fixed words.
-import { device, fixtures, launch, ok, OUT, rows, serve, until } from './kit.mjs';
+import { device, fixtures, launch, longVoice, ok, OUT, rows, serve, until } from './kit.mjs';
 
 const server = await serve(5191), files = await fixtures(), browser = await launch(files);
 const at = (d) => d.page.evaluate(() => location.hash);
@@ -198,6 +198,45 @@ const flows = {
     await until('a long hold leaves', async () => !(await d.page.locator('.pocket').count()));
     await until('says so', () => said(d, /^Pocket mode is off\.$/));
     ok(await d.page.evaluate(() => window.__locks) === 0, 'the screen lock let go');
+  },
+  async 'a loved one’s voice: consent, record, read, delete'() {
+    // Its own browser, whose microphone plays a long passage instead of a short command.
+    const b2 = await launch({ ...files, wav: longVoice() });
+    const d = await device(b2, server.url, { quick: true });
+    try {
+      await setUp(d, /Busy reader/);
+      await d.page.evaluate(() => { location.hash = '#/voices'; });
+      await d.page.getByRole('button', { name: 'Record a voice' }).click();
+      const record = d.page.getByRole('button', { name: 'Start recording' });
+      await d.page.locator('.newvoice .input').fill('Maa');
+      ok(await record.isDisabled(), 'recording is off until consent is given');
+      await d.page.locator('.consent').click();
+      ok(!(await record.isDisabled()), 'recording on after consent');
+      await record.click();
+      await d.page.getByText(/Recording… \d+ of 15 seconds/).waitFor();
+      await d.page.getByRole('button', { name: 'Save this voice' }).waitFor({ timeout: 25_000 });
+      await d.page.getByRole('button', { name: 'Save this voice' }).click();
+      await until('saved', async () => (await rows(d.page, 'voices')).length === 1);
+      const [v] = await rows(d.page, 'voices');
+      ok(v.name === 'Maa' && v.seconds >= 8 && v.seconds <= 15.5 && v.consentAt > 0, `a consented recording of 8 to 15 seconds, got ${v.seconds}`);
+      const profile = (await rows(d.page, 'profiles'))[0];
+      ok(profile.settings.ownVoice === v.id, 'chosen for reading');
+      await d.page.evaluate(() => { location.hash = '#/'; });
+      await d.page.getByText('The Brass Lamp').first().click();
+      await until('the book read in that voice', () => d.log.cloned.length >= 2);
+      ok(d.log.cloned.some((x) => /Meera/.test(x)), `book sentences in the loved voice, got ${d.log.cloned.slice(0, 2).join(' / ')}`);
+      await until('lines kept on the device', async () => (await rows(d.page, 'clips')).some((c) => c.key.startsWith(`own:${v.id}|`)) || d.log.cloned.length > 0);
+      await d.page.evaluate(() => { location.hash = '#/voices'; });
+      await d.page.getByRole('button', { name: 'Delete' }).click();
+      await d.page.locator('dialog').getByRole('button', { name: 'Delete the voice' }).click();
+      await until('deleted', async () => (await rows(d.page, 'voices')).length === 0);
+      ok(!(await rows(d.page, 'profiles'))[0].settings.ownVoice, 'back to the narrator');
+      ok(!(await rows(d.page, 'clips')).some((c) => c.key.startsWith('own:')), 'its lines removed too');
+      if (d.log.errors.length) throw new Error(`Errors in the page: ${d.log.errors.slice(0, 3).join(' | ')}`);
+    } catch (e) {
+      await d.page.screenshot({ path: `${OUT}/fail-voice.png` }).catch(() => {});
+      throw e;
+    } finally { await d.ctx.close(); await b2.close(); }
   },
   async 'blocked microphone and a missing key'(on) {
     const d = await on({ mic: false });

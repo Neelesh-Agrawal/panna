@@ -73,6 +73,9 @@ async function tour([width, height], scheme) {
     await visit('#/library', '.now'); await snap('12-library');
     await visit('#/saved', '.keepsakes'); await snap('13-saved');
     await visit('#/settings', '.setrow'); await snap('14-settings');
+    await visit('#/voices', '.voices'); await snap('14b-voices');
+    await page.getByRole('button', { name: 'Record a voice' }).click(); await page.locator('.newvoice .input').fill('Maa'); await page.locator('.consent').click(); await snap('14c-voice-new');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     const id = await page.evaluate(() => new Promise((ok) => { const q = indexedDB.open('panna'); q.onsuccess = () => { const g = q.result.transaction('books').objectStore('books').getAll(); g.onsuccess = () => { q.result.close(); ok(g.result.find((b) => b.lang === 'en-IN').id); }; }; }));
     await visit(`#/spell/${id}`, '.letters'); await snap('15-spelling');
     d.hears.splice(0, 9, 'Meera found the lamp in the trunk and she kept it');

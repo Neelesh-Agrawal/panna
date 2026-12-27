@@ -19,6 +19,12 @@ async function call(path: string, init: RequestInit, ms: number): Promise<Respon
 const post = (path: string, body: unknown, ms = 45_000) => call(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, ms);
 
 export const tts = (text: string, lang: Lang, speaker: string) => post('tts', { text, lang, speaker }, 25_000).then((r) => r.blob());
+/** A sentence in a loved one's voice: the recording goes along with the words. */
+export function cloneTts(text: string, lang: Lang, voice: Blob): Promise<Blob> {
+  const f = new FormData();
+  f.set('text', text); f.set('lang', lang); f.set('voice', voice, 'voice.wav');
+  return call('clone', { method: 'POST', body: f }, 30_000).then((r) => r.blob());
+}
 export async function stt(blob: Blob, keyterms: string[]): Promise<{ text: string; lang: string | null }> {
   const f = new FormData();
   f.set('file', blob, 'voice');

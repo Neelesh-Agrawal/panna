@@ -17,16 +17,19 @@ export interface Note { id: string; profileId: string; bookId: string; ch: numbe
 export interface Clip { key: string; blob: Blob; at: number; size: number }
 export interface Points { key: string; points: { point: string; sentence: number }[] }
 export interface Day { key: string; profileId: string; day: string; seconds: number }
+/** A loved one's voice, recorded with their consent. It stays on this device and goes to Sarvam only with each sentence to read. */
+export interface LovedVoice { id: string; profileId: string; name: string; wav: Blob; seconds: number; consentAt: number; createdAt: number }
 
 export const db = new Dexie('panna') as Dexie & {
   profiles: EntityTable<Profile, 'id'>; books: EntityTable<Book, 'id'>; chapters: EntityTable<ChapterRow, 'id'>; saved: EntityTable<Saved, 'id'>;
   cards: EntityTable<Card, 'id'>; notes: EntityTable<Note, 'id'>; clips: EntityTable<Clip, 'key'>; points: EntityTable<Points, 'key'>;
-  translations: Table<{ key: string; text: string }, string>; days: EntityTable<Day, 'key'>;
+  translations: Table<{ key: string; text: string }, string>; days: EntityTable<Day, 'key'>; voices: EntityTable<LovedVoice, 'id'>;
 };
 db.version(1).stores({
   profiles: 'id', books: 'id, profileId', chapters: 'id, bookId', saved: 'id, profileId, bookId, at', cards: 'id, profileId, bookId, due',
   notes: 'id, bookId', clips: 'key, at', points: 'key', translations: 'key', days: 'key, profileId',
 });
+db.version(2).stores({ voices: 'id, profileId' });
 
 export const uid = () => crypto.randomUUID();
 
@@ -37,9 +40,15 @@ export async function deleteBook(id: string) {
     await db.points.where('key').startsWith(`${id}:`).delete();
   });
 }
+/** Removes a loved one's voice and every sentence already read in it. */
+export async function deleteVoice(id: string) {
+  await db.voices.delete(id);
+  await db.clips.where('key').startsWith(`own:${id}|`).delete();
+}
 export async function deleteProfile(id: string) {
   for (const b of await db.books.where('profileId').equals(id).primaryKeys()) await deleteBook(b);
   await db.days.where('profileId').equals(id).delete();
+  for (const v of await db.voices.where('profileId').equals(id).primaryKeys()) await deleteVoice(v);
   await db.profiles.delete(id);
 }
 

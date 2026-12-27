@@ -5,6 +5,8 @@ export const KINDS: ProfileKind[] = ['listen', 'busy', 'child', 'elder', 'learne
 export interface Settings {
   appLang: Lang; rate: number; text: 1 | 2 | 3; theme: 'auto' | 'day' | 'night'; contrast: boolean; voice: 'narration' | 'warm';
   headphone: 'talk' | 'pause'; atEnd: 'ask' | 'continue'; prompts: boolean; sounds: boolean;
+  /** Read books in this loved one's voice (an id in db.voices), or in Panna's narrator when unset. */
+  ownVoice?: string | null;
 }
 
 const base: Settings = { appLang: 'en-IN', rate: 1, text: 1, theme: 'auto', contrast: false, voice: 'narration', headphone: 'talk', atEnd: 'ask', prompts: false, sounds: true };

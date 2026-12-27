@@ -62,7 +62,7 @@ async function wordsOf(x: Sentence): Promise<{ text: string; lang: Lang }> {
 /** Gets the next few sentences ready, and never more: audio is what costs money. */
 function ahead() {
   const { list, s } = get();
-  for (const x of list.slice(s + 1, s + 4)) void wordsOf(x).then((w) => getClip(w.text, w.lang)).catch(() => {});
+  for (const x of list.slice(s + 1, s + 4)) void wordsOf(x).then((w) => getClip(w.text, w.lang, true)).catch(() => {});
 }
 
 export async function play(): Promise<void> {

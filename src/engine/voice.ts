@@ -1,8 +1,8 @@
-import { db } from '../db/db';
+import { db, type LovedVoice } from '../db/db';
 import type { Lang } from '../books/lang';
 import { speakerFor } from '../profiles/presets';
 import { toast, useApp } from '../app/store';
-import { ApiError, tts } from './api';
+import { ApiError, cloneTts, tts } from './api';
 
 export type PlayEnd = 'done' | 'stopped' | 'blocked' | 'novoice';
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
@@ -14,8 +14,55 @@ function toDevice(state: 'deviceVoice') {
   toast(state);
 }
 
-/** The recording for some words, from this device if it has been heard before. Null means "use the phone's voice". */
-export function getClip(text: string, lang: Lang): Promise<Blob | null> {
+/**
+ * The recording for some words, from this device if it has been heard before. Null means "use the phone's voice".
+ * `loved` is for the book: it is read in the reader's chosen loved one's voice when there is one.
+ */
+export function getClip(text: string, lang: Lang, loved = false): Promise<Blob | null> {
+  if (loved && useApp.getState().profile?.settings.ownVoice) return lovedClip(text, lang).then((b) => b ?? narratorClip(text, lang));
+  return narratorClip(text, lang);
+}
+
+let lovedCache: LovedVoice | null = null;
+async function lovedVoice(): Promise<LovedVoice | null> {
+  const id = useApp.getState().profile?.settings.ownVoice;
+  if (!id) return null;
+  if (lovedCache?.id !== id) lovedCache = (await db.voices.get(id).catch(() => undefined)) ?? null;
+  return lovedCache;
+}
+let lovedFailed = false;
+/** A sentence in the loved one's voice, or null to fall back to Panna's narrator (never straight to the phone's voice). */
+async function lovedClip(text: string, lang: Lang): Promise<Blob | null> {
+  const v = await lovedVoice();
+  if (!v) return null;
+  const key = `own:${v.id}|${text}`;
+  const running = inflight.get(key);
+  if (running) return running;
+  const job = (async () => {
+    const have = await db.clips.get(key).catch(() => undefined);
+    if (have) return have.blob;
+    if (!navigator.onLine) return null;
+    for (let i = 0; ; i++) {
+      try {
+        const blob = await cloneTts(text, lang, v.wav);
+        countChars(text.length);
+        if (blob.type.includes('mpeg')) await keep(key, blob); // the mock hum is not worth keeping
+        return blob;
+      } catch (e) {
+        const code = e instanceof ApiError ? e.code : 'busy';
+        if (i >= 1 || ['key', 'credits', 'offline', 'bad'].includes(code)) {
+          if (!lovedFailed) { lovedFailed = true; toast('ownVoiceFailed', { params: { name: v.name } }); setTimeout(() => { lovedFailed = false; }, 120_000); }
+          return null;
+        }
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    }
+  })().finally(() => inflight.delete(key));
+  inflight.set(key, job);
+  return job;
+}
+
+function narratorClip(text: string, lang: Lang): Promise<Blob | null> {
   const p = useApp.getState().profile;
   const speaker = speakerFor(lang, p?.kind ?? 'busy', p?.settings.voice ?? 'narration');
   const key = `${speaker}|${text}`;
@@ -71,7 +118,8 @@ export class Voice {
   /** The sound stopped and it wasn't Panna: a call, another app, or headphones pulled out. */
   onInterrupted: () => void = () => {};
 
-  constructor() {
+  /** The book's channel reads in the loved one's voice when one is chosen; Panna's own messages never do. */
+  constructor(readonly loved = false) {
     this.el.preload = 'auto';
     this.el.addEventListener('pause', () => { if (!this.quiet && this.finish && !this.el.ended) this.onInterrupted(); });
   }
@@ -85,7 +133,7 @@ export class Voice {
     let settle!: (e: PlayEnd) => void;
     const ended = new Promise<PlayEnd>((r) => { settle = r; });
     this.finish = settle;
-    const clip = await getClip(text, lang);
+    const clip = await getClip(text, lang, this.loved);
     if (run !== this.run) return 'stopped';
     if (!clip) { this.device = { text, lang, rate }; this.speakDevice(onStart); return ended; }
     const url = URL.createObjectURL(clip);
@@ -151,5 +199,5 @@ export class Voice {
   }
 }
 
-export const book = new Voice();
+export const book = new Voice(true);
 export const panna = new Voice();

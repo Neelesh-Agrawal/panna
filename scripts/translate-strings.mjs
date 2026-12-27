@@ -53,7 +53,8 @@ async function batch(keys, lang, out) {
   for (const k of missed) { const v = await one(en[k], lang); if (v) out[k] = v; } // lines that came back out of shape go one at a time
 }
 for (const lang of langs) {
-  const keys = Object.keys(en).filter((k) => !k.startsWith('gal.'));
+  // The voice passages stay in the language they are labelled with.
+  const keys = Object.keys(en).filter((k) => !k.startsWith('gal.') && !k.startsWith('vo.passage.'));
   const file = `${dir}/${lang.slice(0, 2)}.ts`;
   const out = missing && existsSync(file) ? { ...(await runnerImport(`./${file}`)).module.strings } : {};
   const todo = keys.filter((k) => !out[k]);

@@ -15,6 +15,7 @@ It was made first for people who cannot see the page. In the *Listen only* profi
 | Tell it back | Say what the chapter was about. Panna quotes what you got right and saves what you missed for later |
 | Scan | Point the phone at a page. It tells you to move up, down, left or right, and takes the photo itself |
 | Pocket mode | Put the phone away. Press the earphone button once to talk, twice to stop or go on. The screen stays dark and ignores touches; hold it for two seconds to leave |
+| A loved one’s voice | A parent records about fifteen seconds once, with consent. Books are then read in that voice, in any of the 11 languages. The recording stays on the phone and goes to Sarvam only with each line to read |
 
 ## Sarvam products used
 
@@ -26,6 +27,7 @@ It was made first for people who cannot see the page. In the *Listen only* profi
 | Sarvam 105B and 105B Conversations | Answers, explanations, key points, recall questions |
 | Sarvam Vision (Document AI) | Reading photographed and scanned pages |
 | Sarvam Translate | Hearing a book in another language |
+| Sarvam Instant Voice Cloning | Reading a book in a loved one’s voice (the recording is sent with each line, never saved as a voice at Sarvam) |
 
 Clear commands such as "go on" or "chapter two" are understood in code on the device, without a model call.
 

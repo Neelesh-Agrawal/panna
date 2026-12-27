@@ -140,3 +140,32 @@ it('says so when there is no key, and refuses other sites', async () => {
   const other = new Request('http://localhost/api/tts', { method: 'POST', body, headers: { origin: 'https://evil.example', host: 'localhost' } });
   expect((await POST(other)).status).toBe(403);
 });
+
+it('reads a line in a loved one’s voice, sending the recording with it and saving nothing at Sarvam', async () => {
+  const { POST } = await import('../api/clone');
+  reply = () => Response.json({ request_id: 'r', audio_b64: btoa('cloned'), audio: btoa('cloned'), audio_duration: 2.1 });
+  const form = new FormData();
+  form.set('text', 'मीरा को एक लैंप मिला।'); form.set('lang', 'hi-IN');
+  form.set('voice', new Blob([new Uint8Array(64_000)], { type: 'audio/wav' }), 'voice.wav');
+  const r = await POST(new Request('http://localhost/api/clone', { method: 'POST', body: form }));
+  expect(await r.text()).toBe('cloned');
+  expect(r.headers.get('content-type')).toBe('audio/mpeg');
+  expect(sent).toHaveLength(1);
+  expect(sent[0].url).toBe('https://api.sarvam.ai/voices/clone');
+  const f = sent[0].form!;
+  expect(f.get('text')).toBe('मीरा को एक लैंप मिला।');
+  expect(f.get('language_code')).toBe('hi-IN');
+  expect(f.get('output_audio_codec')).toBe('mp3');
+  expect((f.get('ref_audio') as File).size).toBe(64_000);
+  expect(f.get('voice_id')).toBeNull();
+});
+
+it('refuses a line with no usable voice recording, without calling Sarvam', async () => {
+  const { POST } = await import('../api/clone');
+  const form = new FormData();
+  form.set('text', 'hello'); form.set('lang', 'en-IN');
+  form.set('voice', new Blob([new Uint8Array(100)], { type: 'audio/wav' }), 'voice.wav');
+  const r = await POST(new Request('http://localhost/api/clone', { method: 'POST', body: form }));
+  expect(r.status).toBe(400);
+  expect(sent).toHaveLength(0);
+});

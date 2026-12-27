@@ -48,6 +48,7 @@ export function SettingsScreen() {
         <h2>{t('set.reading')}</h2>
         {row(t('set.appLang'), <><select className="select" aria-label={t('set.appLang')} value={s.appLang} onChange={(e) => setSettings({ appLang: e.target.value as Lang })}>{LANGS.map((l) => <option key={l} value={l}>{LANG_SELF[l]}</option>)}</select>{!hasMenus(s.appLang) && <p className="quiet small" style={{ marginTop: 8 }}>{t('lang.menusEnglish', { lang: LANG_SELF[s.appLang] })}</p>}</>)}
         {row(t('set.voice'), <><Picks label={t('set.voice')} value={s.voice} options={(['narration', 'warm'] as const).map((v) => ({ v, label: t(`set.voice.${v}` as Key) }))} onPick={pick('voice')} /><button type="button" className="btn plain" onClick={() => { begin(); void say(t('set.voiceSample')); }}><Icon name="speaker" />{t('set.tryVoice')}</button></>)}
+        {row(t('pl.voices'), <button type="button" className="btn" onClick={() => go({ at: 'voices' })}><Icon name="mic" />{s.ownVoice ? t('vo.using') : t('vo.new')}</button>)}
         {row(t('set.speed'), <Picks label={t('set.speed')} value={s.rate} options={[...new Set([...SPEEDS, s.rate])].sort((a, b) => a - b).map((v) => ({ v, label: `${v}×` }))} onPick={pick('rate')} />)}
         {row(t('set.end'), <Picks label={t('set.end')} value={s.atEnd} options={(['ask', 'continue'] as const).map((v) => ({ v, label: t(`set.end.${v}` as Key) }))} onPick={pick('atEnd')} />)}
       </section>

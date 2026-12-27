@@ -18,6 +18,7 @@ import { Tell } from './Tell';
 import { Spell } from './Spell';
 import { Scan } from './Scan';
 import { SettingsScreen } from './Settings';
+import { Voices } from './Voices';
 import { States } from './States';
 
 /** Browsers need one tap before sound. The first one, wherever it lands, unlocks both voices. */
@@ -78,6 +79,7 @@ export function App() {
       {route.at === 'spell' && <Spell id={route.id} />}
       {route.at === 'scan' && <Scan />}
       {route.at === 'settings' && <SettingsScreen />}
+      {route.at === 'voices' && <Voices />}
     </>
   );
   const framed = profile && (profile.kind !== 'listen' || touched) && ['library', 'saved', 'review', 'settings'].includes(route.at);

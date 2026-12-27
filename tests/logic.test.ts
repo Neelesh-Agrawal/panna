@@ -8,6 +8,7 @@ import { parseIntent, yesNo } from '../src/engine/intents';
 import { dayFrom, isDue, schedule } from '../src/memory/leitner';
 import { checkQuote } from '../src/memory/quotecheck';
 import { presses } from '../src/engine/pocket';
+import { encodeWav, prepare } from '../src/engine/wav';
 
 describe('sentences', () => {
   it('splits English and keeps abbreviations, initials and decimals whole', () => {
@@ -140,5 +141,30 @@ describe('earphone presses in pocket mode', () => {
     vi.advanceTimersByTime(1000); expect(got).toEqual(['one', 'two']);
     press(); press(); press(); vi.advanceTimersByTime(500); expect(got).toEqual(['one', 'two', 'two', 'one']);
     vi.useRealTimers();
+  });
+});
+
+describe('voice recordings for cloning', () => {
+  const rate = 16_000;
+  const tone = (s: number, amp: number) => Float32Array.from({ length: Math.round(s * rate) }, (_, i) => amp * Math.sin(i / 8));
+  const join = (...xs: Float32Array[]) => { const o = new Float32Array(xs.reduce((a, x) => a + x.length, 0)); let i = 0; for (const x of xs) { o.set(x, i); i += x.length; } return o; };
+  it('trims the quiet at both ends and measures the speech', () => {
+    const r = prepare(join(tone(2, 0), tone(10, 0.4), tone(3, 0)), rate);
+    expect(r.speech).toBeGreaterThan(9.5);
+    expect(r.speech).toBeLessThan(10.5);
+    expect(r.samples.length / rate).toBeGreaterThan(10);
+    expect(r.samples.length / rate).toBeLessThan(11);
+  });
+  it('keeps at most fifteen seconds', () => expect(prepare(tone(22, 0.4), rate).samples.length / rate).toBeLessThanOrEqual(15));
+  it('finds nothing in silence', () => expect(prepare(tone(5, 0), rate).speech).toBe(0));
+  it('writes 16-bit mono WAV', async () => {
+    const b = encodeWav(tone(1, 0.5), rate);
+    const v = new DataView(await b.arrayBuffer());
+    expect(b.type).toBe('audio/wav');
+    expect(b.size).toBe(44 + rate * 2);
+    expect(String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3))).toBe('RIFF');
+    expect(v.getUint16(22, true)).toBe(1);
+    expect(v.getUint32(24, true)).toBe(rate);
+    expect(v.getUint16(34, true)).toBe(16);
   });
 });

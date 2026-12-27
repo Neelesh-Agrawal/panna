@@ -20,6 +20,7 @@ export const STATES = s({
   offline: ['Network', 'warn', 'offline'], online: ['Network', 'good', 'check'], busy: ['Network', 'warn', 'offline'], deviceVoice: ['Network', 'warn', 'speaker'], noKey: ['Network', 'warn', 'offline'],
   tapToStart: ['Playback', 'info', 'headphones'], interrupted: ['Playback', 'info', 'headphones'],
   oldBrowser: ['Device', 'warn', 'device'],
+  voiceShort: ['Voice', 'warn', 'mic'], voiceQuiet: ['Voice', 'warn', 'mic'], voiceSaved: ['Success', 'good', 'check'], deleteVoice: ['Confirm', 'bad', 'trash'], ownVoiceFailed: ['Network', 'warn', 'speaker'],
 });
 export type StateId = keyof typeof STATES;
 export const stateKey = (id: StateId, part: 't' | 'b' | 'a') => `st.${id}.${part}` as Key;

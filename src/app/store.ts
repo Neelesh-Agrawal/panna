@@ -6,7 +6,7 @@ import { stateKey, type StateId } from '../strings/states';
 
 export type Route =
   | { at: 'start' } | { at: 'library' } | { at: 'read'; id: string } | { at: 'scan' } | { at: 'saved' } | { at: 'review' }
-  | { at: 'tell'; id: string } | { at: 'spell'; id: string } | { at: 'settings' } | { at: 'states' };
+  | { at: 'tell'; id: string } | { at: 'spell'; id: string } | { at: 'settings' } | { at: 'voices' } | { at: 'states' };
 
 export interface Toast { id: number; state: StateId; params?: Params; undo?: () => void; action?: () => void }
 export interface Ask { state: StateId; params?: Params; resolve: (yes: boolean) => void }
@@ -26,7 +26,7 @@ function readHash(): Route {
   if (location.pathname === '/states') return { at: 'states' };
   const [at, id] = location.hash.replace(/^#\/?/, '').split('/');
   if ((at === 'read' || at === 'tell' || at === 'spell') && id) return { at, id };
-  if (at === 'scan' || at === 'saved' || at === 'review' || at === 'settings' || at === 'states') return { at };
+  if (at === 'scan' || at === 'saved' || at === 'review' || at === 'settings' || at === 'voices' || at === 'states') return { at };
   return { at: 'library' };
 }
 export function go(route: Route, replace = false) {

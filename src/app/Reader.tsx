@@ -158,6 +158,7 @@ export function Reader({ id }: { id: string }) {
         <Sheet title={t('act.more')} onClose={() => setSheet(null)}>
           <ul className="rows">
             <li><button type="button" className="row" onClick={() => { const r = player.isReading(); setSheet(null); void enterPocket(r); }}><Icon name="headphones" /><span>{t('pk.row')}<small className="quiet">{t('pk.rowHint')}</small></span></button></li>
+            <li><button type="button" className="row" onClick={() => go({ at: 'voices' })}><Icon name="mic" /><span>{t('pl.voices')}</span></button></li>
             <li><button type="button" className="row" onClick={() => go({ at: 'tell', id })}><Icon name="pencil" /><span>{t('pl.tell')}</span></button></li>
             <li><button type="button" className="row" onClick={() => { setSheet(null); void askRecap(); }}><Icon name="page" /><span>{t('pl.recap')}</span></button></li>
             <li><button type="button" className="row" onClick={player.back15}><Icon name="again" /><span>{t('pl.back15')}</span></button></li>

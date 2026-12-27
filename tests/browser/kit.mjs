@@ -55,16 +55,26 @@ export async function fixtures() {
   return { wav, page, cam };
 }
 
+/** A longer spoken passage for recording a voice to clone: about fourteen seconds of speech. */
+export function longVoice() {
+  const wav = `${OUT}/voice-long.wav`;
+  if (!existsSync(wav)) {
+    execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.SetOutputToWaveFile('${OUT}\\long.wav'); $s.Speak('Once upon a time, in a small village by the river, there lived a girl who loved stories. Every evening her grandmother lit a lamp and read to her, until the stars came out and the whole house was quiet.'); $s.Dispose()`]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${OUT}/long.wav`, '-af', 'volume=1.5,apad=pad_dur=3', '-ar', '48000', '-ac', '1', wav]);
+  }
+  return wav;
+}
 export const launch = (f) => chromium.launch({ channel: 'chrome', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${f.wav}`, `--use-file-for-fake-video-capture=${f.cam}`, '--mute-audio'] });
 
 /** A fresh reader's device. `hears` is what speech to text will return, one line for each thing said. */
 export async function device(browser, url, { hears = [], viewport = { width: 390, height: 844 }, scheme = 'light', mic = true, quick = true } = {}) {
   const ctx = await browser.newContext({ viewport, colorScheme: scheme, permissions: mic ? ['microphone', 'camera'] : [], locale: 'en-IN', reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
-  const log = { spoken: [], errors: [], heard: 0 };
+  const log = { spoken: [], cloned: [], errors: [], heard: 0 };
   page.on('pageerror', (e) => log.errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/503|Failed to load resource/.test(m.text())) log.errors.push(m.text()); });
   await page.route('**/api/tts', async (r) => { const b = r.request().postDataJSON(); log.spoken.push(b.text); await r.fulfill({ contentType: 'audio/wav', body: tone(quick ? 0.35 : 1.2) }); });
+  await page.route('**/api/clone', async (r) => { const body = r.request().postDataBuffer()?.toString('utf8') ?? ''; log.cloned.push(/name="text"\r\n\r\n([^\r]*)/.exec(body)?.[1] ?? '?'); await r.fulfill({ contentType: 'audio/wav', body: tone(quick ? 0.35 : 1.2) }); });
   await page.route('**/api/stt', (r) => { const text = hears.length ? hears.shift() : ''; if (text) log.heard++; return r.fulfill({ json: { text, lang: /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN' } }); });
   await page.goto(url);
   return { ctx, page, log, hears };
