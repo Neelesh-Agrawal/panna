@@ -11,7 +11,8 @@ export interface Book {
   chapters: { title: string; count: number; chars: number }[]; place: Place; addedAt: number; openedAt: number; finished?: boolean; oneChapter?: boolean; cloth: number;
 }
 export interface ChapterRow { id: string; bookId: string; idx: number; title: string; sentences: Sentence[] }
-export interface Saved { id: string; profileId: string; bookId: string; ch: number; s: number; sid: string; text: string; translation?: string; lang: Lang; at: number }
+/** A saved line. `note` is the reader's own thought about it, spoken and made into clean text by Sarvam Dictate. */
+export interface Saved { id: string; profileId: string; bookId: string; ch: number; s: number; sid: string; text: string; translation?: string; lang: Lang; at: number; note?: string; noteRaw?: string; noteAt?: number }
 export interface Card extends Schedule { id: string; profileId: string; bookId: string; question: string; passage: string; lang: Lang; at: number }
 export interface Note { id: string; profileId: string; bookId: string; ch: number; s: number; asked: string; answer: string; lang: Lang; at: number }
 export interface Clip { key: string; blob: Blob; at: number; size: number }

@@ -205,3 +205,9 @@
 .taken { display: flex; gap: 8px; align-items: center; margin: 0; color: var(--good); } .taken .icon { width: 20px; height: 20px; }
 .recorder .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn.plain.bad { color: var(--bad); }
+
+/* A reader's own note on a saved line, written in pencil beside it */
+.mynote { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; margin: 0.6rem 0 0; padding-left: 0.75rem; border-left: 2px solid var(--line-strong); font: italic 400 1.0625rem/1.5 var(--serif); color: var(--ink-2); }
+.mynote .icon { width: 16px; height: 16px; margin-top: 4px; color: var(--marigold); }
+.noting { width: min(260px, 70vw); height: 30px; margin-top: 0.5rem; color: var(--indigo); } .noting svg { width: 100%; height: 100%; }
+.mynote.indic { font-style: normal; }

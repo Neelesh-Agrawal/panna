@@ -70,11 +70,12 @@ export const launch = (f) => chromium.launch({ channel: 'chrome', args: ['--use-
 export async function device(browser, url, { hears = [], viewport = { width: 390, height: 844 }, scheme = 'light', mic = true, quick = true } = {}) {
   const ctx = await browser.newContext({ viewport, colorScheme: scheme, permissions: mic ? ['microphone', 'camera'] : [], locale: 'en-IN', reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
-  const log = { spoken: [], cloned: [], errors: [], heard: 0 };
+  const log = { spoken: [], cloned: [], notes: 0, errors: [], heard: 0 };
   page.on('pageerror', (e) => log.errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/503|Failed to load resource/.test(m.text())) log.errors.push(m.text()); });
   await page.route('**/api/tts', async (r) => { const b = r.request().postDataJSON(); log.spoken.push(b.text); await r.fulfill({ contentType: 'audio/wav', body: tone(quick ? 0.35 : 1.2) }); });
   await page.route('**/api/clone', async (r) => { const body = r.request().postDataBuffer()?.toString('utf8') ?? ''; log.cloned.push(/name="text"\r\n\r\n([^\r]*)/.exec(body)?.[1] ?? '?'); await r.fulfill({ contentType: 'audio/wav', body: tone(quick ? 0.35 : 1.2) }); });
+  await page.route('**/api/note', (r) => { log.notes++; return r.fulfill({ json: { text: 'This reminds me of my grandmother’s lamp.', transcript: 'um this reminds me of my my grandmother’s lamp', lang: 'en-IN' } }); });
   await page.route('**/api/stt', (r) => { const text = hears.length ? hears.shift() : ''; if (text) log.heard++; return r.fulfill({ json: { text, lang: /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN' } }); });
   await page.goto(url);
   return { ctx, page, log, hears };

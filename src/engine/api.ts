@@ -25,6 +25,12 @@ export function cloneTts(text: string, lang: Lang, voice: Blob): Promise<Blob> {
   f.set('text', text); f.set('lang', lang); f.set('voice', voice, 'voice.wav');
   return call('clone', { method: 'POST', body: f }, 30_000).then((r) => r.blob());
 }
+/** A spoken note made into clean text by Sarvam Dictate. `names` are the book's names, so they come out spelled right. */
+export async function dictateNote(blob: Blob, lang: Lang | 'auto', names: string[]): Promise<{ text: string; transcript: string; lang: string | null }> {
+  const f = new FormData();
+  f.set('file', blob, 'note.webm'); f.set('lang', lang); f.set('names', JSON.stringify(names));
+  return call('note', { method: 'POST', body: f }, 30_000).then((r) => r.json());
+}
 export async function stt(blob: Blob, keyterms: string[]): Promise<{ text: string; lang: string | null }> {
   const f = new FormData();
   f.set('file', blob, 'voice');

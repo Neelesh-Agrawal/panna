@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { db, habit, uid, type Book } from '../db/db';
+import { db, habit, uid, type Book, type Saved } from '../db/db';
 import { LANG_SELF, detectLang, isLang, type Lang } from '../books/lang';
 import { isChapterHeading } from '../books/chapters';
 import { findNumber } from '../books/numbers';
@@ -7,7 +7,7 @@ import { rememberThis, saveHere } from '../memory/keep';
 import { announce, appLang, confirm, go, promptLang, stateText, t, timesHeard, useApp } from '../app/store';
 import { stateKey, type StateId } from '../strings/states';
 import { en, type Key } from '../strings/en';
-import { ApiError, ask, decide, stt } from './api';
+import { ApiError, ask, decide, dictateNote, stt } from './api';
 import { canRecord, listen } from './listen';
 import { findLang, normal, parseIntent, yesNo, type Intent, type IntentName } from './intents';
 import * as player from './player';
@@ -275,7 +275,7 @@ const oneMore = async (key: Key) => { if (!(await say(t(key)))) return null; ret
 
 async function act(intent: Intent, h: Said, n: number): Promise<Out> {
   const { book: b, ch, s } = usePlayer.getState();
-  const needs: IntentName[] = ['pocket', 'resume', 'next', 'back', 'chapter', 'meaning', 'explain', 'question', 'save', 'remember', 'recap', 'tellback', 'translate', 'original', 'sleep'];
+  const needs: IntentName[] = ['note', 'pocket', 'resume', 'next', 'back', 'chapter', 'meaning', 'explain', 'question', 'save', 'remember', 'recap', 'tellback', 'translate', 'original', 'sleep'];
   if (!b && needs.includes(intent.name)) {
     if (intent.name === 'resume') { const last = await lastBook(); if (last) { await openAndRead(last.id); return 'moved'; } }
     if (!b && useApp.getState().route.at === 'review') return 'missed';
@@ -323,6 +323,7 @@ async function act(intent: Intent, h: Said, n: number): Promise<Out> {
       return 'go';
     }
     case 'original': player.hearIn(null); return 'go';
+    case 'note': { const row = await saveHere(justBegan && wasReading); if (row && live(n)) await noteFor(row); return 'same'; }
     case 'pocket': if (usePocket.getState().on) { await leavePocket(); return 'same'; } void enterPocket(wasReading); return 'moved';
     case 'library': go({ at: 'library' }); return 'moved';
     case 'scan': go({ at: 'scan' }); return 'moved';
@@ -342,6 +343,45 @@ async function act(intent: Intent, h: Said, n: number): Promise<Out> {
       return 'same';
     }
     default: return 'missed';
+  }
+}
+
+// ---------------------------------------------------------------- spoken notes
+
+/**
+ * Records the reader's own thought about a saved line and keeps it beside the line, made into clean text by
+ * Sarvam Dictate (fillers, repeats and false starts go). Panna reads the note back so they know it was heard.
+ */
+export async function noteFor(row: Saved): Promise<boolean> {
+  const n = turn;
+  if (!(await say(t('note.ask')))) return false;
+  if (!(await micReady()) || !live(n)) return false;
+  await sound('listen');
+  if (!live(n)) return false;
+  const ctl = (stopMic = new AbortController());
+  set({ phase: 'listening', problem: null, said: '' });
+  const got = await listen({ patience: 8000, silence: 2000, max: 22_000, signal: ctl.signal, onLevel: (l) => { mic.level = l; }, onSpeech: () => { if (live(n)) set({ phase: 'hearing' }); } });
+  if (!live(n)) return false;
+  if (!got.ok) {
+    set({ phase: 'idle', problem: got.why === 'silence' ? 'heardNothing' : got.why === 'blocked' ? 'micBlocked' : got.why === 'nomic' ? 'noMic' : null });
+    if (got.why === 'silence') await say(t('note.none'));
+    return false;
+  }
+  set({ phase: 'thinking' });
+  const b = await db.books.get(row.bookId);
+  try {
+    // The reader may speak a different language from the book's, so Dictate finds it.
+    const r = await dictateNote(got.parts[0], 'auto', b ? [b.title, ...b.chapters.map((c) => c.title)].filter(Boolean).slice(0, 20) : []);
+    if (!live(n)) return false;
+    set({ phase: 'idle' });
+    if (!r.text) { await say(t('note.none')); return false; }
+    await db.saved.update(row.id, { note: r.text, noteRaw: r.transcript, noteAt: Date.now() });
+    void sound('saved');
+    if (await say(t('note.saved'))) await say(r.text, detectLang(r.text));
+    return true;
+  } catch (e) {
+    if (live(n)) await serviceProblem(e);
+    return false;
   }
 }
 

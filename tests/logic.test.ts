@@ -77,6 +77,7 @@ describe('commands', () => {
     ['test me', { name: 'tellback' }], ['main batata hoon kya samjha', { name: 'tellback' }],
     ['elephant ki spelling?', { name: 'spell', word: 'elephant' }], ['spell beautiful', { name: 'spell', word: 'beautiful' }],
     ['is chapter ko Hindi mein padho', { name: 'translate', lang: 'hi-IN' }], ['read this in Tamil', { name: 'translate', lang: 'ta-IN' }], ['original', { name: 'original' }],
+    ['add a note', { name: 'note' }], ['note this down', { name: 'note' }], ['नोट लिखो', { name: 'note' }], ['ek note', { name: 'note' }],
     ['pocket mode', { name: 'pocket' }], ['jeb mein', { name: 'pocket' }], ['पॉकेट मोड', { name: 'pocket' }], ['exit pocket mode', { name: 'pocket' }],
     ['aaj kitna padha?', { name: 'habit' }], ['sleep timer 30 minutes', { name: 'sleep', n: 30 }], ['open the lamp', { name: 'open', word: 'the lamp' }],
   ];

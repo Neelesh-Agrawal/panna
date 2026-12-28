@@ -5,7 +5,7 @@ import type { Lang } from '../books/lang';
 export type IntentName =
   | 'pause' | 'resume' | 'next' | 'back' | 'chapter' | 'faster' | 'slower' | 'speed' | 'meaning' | 'explain' | 'question'
   | 'save' | 'remember' | 'recap' | 'tellback' | 'spell' | 'translate' | 'original' | 'sleep' | 'library' | 'scan' | 'saved'
-  | 'review' | 'settings' | 'help' | 'habit' | 'open' | 'pocket' | 'other';
+  | 'review' | 'settings' | 'help' | 'habit' | 'open' | 'pocket' | 'note' | 'other';
 
 export interface Intent { name: IntentName; n?: number; word?: string; lang?: Lang; step?: 1 | -1 }
 
@@ -31,6 +31,7 @@ const EXACT: [IntentName, Set<string>][] = [
   ['saved', set('saved|my saved|show saved|saved items|open saved|bookmarks|what did i save|मेरे सेव|सेव किया हुआ')],
   ['review', set('review|revise|revision|start review|what should i remember|what do i have to remember|dohrao|revision karao|दोहराओ|रिवीजन|दोहराना')],
   ['settings', set('settings|open settings|change settings|setting|सेटिंग|सेटिंग्स')],
+  ['note', set('note|a note|add a note|make a note|take a note|write a note|note this|note this down|add note|my note|note likho|ek note|note karo|note likhna hai|नोट|नोट लिखो|नोट करो|एक नोट|नोट लिखना है')],
   ['pocket', set('pocket|pocket mode|pocket mode on|pocket mode off|leave pocket mode|exit pocket mode|stop pocket mode|in my pocket|jeb|jeb mein|jeb mode|pocket mein|पॉकेट|पॉकेट मोड|जेब|जेब में|पॉकेट में')],
   ['help', set('help|what can i say|what can i do|what can you do|commands|madad|kya bol sakta hoon|kya bol sakti hoon|main kya bolun|मदद|क्या बोल सकता हूँ|क्या बोल सकती हूँ|मैं क्या बोलूँ')],
 ];

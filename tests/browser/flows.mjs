@@ -238,6 +238,20 @@ const flows = {
       throw e;
     } finally { await d.ctx.close(); await b2.close(); }
   },
+  async 'a spoken note on a line, cleaned by Dictate'(on) {
+    const d = await on({ hears: [] });
+    await setUp(d, /Busy reader/);
+    await d.page.getByText('The Brass Lamp').first().click();
+    await d.page.waitForSelector('.sen.here');
+    d.hears.push('add a note');
+    await d.page.locator('.talk').click();
+    await until('asks for the note', () => said(d, /^Say your note/));
+    await until('Dictate makes the note', () => d.log.notes > 0, 30_000);
+    await until('kept with the line', async () => (await rows(d.page, 'saved')).some((x) => x.note === 'This reminds me of my grandmother’s lamp.' && x.noteRaw));
+    await until('reads it back', () => said(d, /^Noted\.$/) && said(d, /grandmother’s lamp/));
+    await d.page.evaluate(() => { location.hash = '#/saved'; });
+    await d.page.locator('.mynote').getByText('This reminds me of my grandmother’s lamp.').waitFor();
+  },
   async 'blocked microphone and a missing key'(on) {
     const d = await on({ mic: false });
     await d.page.route('**/api/*', (r) => r.fulfill({ status: 503, json: { error: 'key' } }));

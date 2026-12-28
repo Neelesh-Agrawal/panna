@@ -23,6 +23,7 @@ const INTENTS: Record<string, string> = {
   scan: 'Wants to photograph or scan a page',
   review: 'Wants to go over the things they are remembering',
   help: 'Asks what they can say or do',
+  note: 'Wants to add their own spoken note or thought about this line',
   pocket: 'Wants to put the phone in their pocket and use only earphones, or to leave that mode',
   other: 'Noise, talking to someone else, or none of these',
 };

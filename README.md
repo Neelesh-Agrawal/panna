@@ -16,6 +16,7 @@ It was made first for people who cannot see the page. In the *Listen only* profi
 | Scan | Point the phone at a page. It tells you to move up, down, left or right, and takes the photo itself |
 | Pocket mode | Put the phone away. Press the earphone button once to talk, twice to stop or go on. The screen stays dark and ignores touches; hold it for two seconds to leave |
 | A loved one’s voice | A parent records about fifteen seconds once, with consent. Books are then read in that voice, in any of the 11 languages. The recording stays on the phone and goes to Sarvam only with each line to read |
+| Your own notes | While reading, say “note” and speak your thought, in any language or a mix. Sarvam Dictate turns it into clean text (no “um”s, and “sorry, I mean…” is applied) and Panna keeps it beside the line |
 
 ## Sarvam products used
 
@@ -27,6 +28,7 @@ It was made first for people who cannot see the page. In the *Listen only* profi
 | Sarvam 105B and 105B Conversations | Answers, explanations, key points, recall questions |
 | Sarvam Vision (Document AI) | Reading photographed and scanned pages |
 | Sarvam Translate | Hearing a book in another language |
+| Sarvam Dictate | Turning a reader’s spoken note into clean text, with the book’s names spelled right |
 | Sarvam Instant Voice Cloning | Reading a book in a loved one’s voice (the recording is sent with each line, never saved as a voice at Sarvam) |
 
 Clear commands such as "go on" or "chapter two" are understood in code on the device, without a model call.

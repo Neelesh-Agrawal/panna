@@ -169,3 +169,19 @@ it('refuses a line with no usable voice recording, without calling Sarvam', asyn
   expect(r.status).toBe(400);
   expect(sent).toHaveLength(0);
 });
+
+it('makes a spoken note into clean text with Sarvam Dictate, with the book\'s names', async () => {
+  const { POST } = await import('../api/note');
+  reply = () => Response.json({ request_id: 'r', model: 'dictate-v1', transcript: 'um this reminds me of of nani', text: 'This reminds me of Nani.', language_code: 'en-IN', corrections: [], usage: {} });
+  const form = new FormData();
+  form.set('file', new Blob([new Uint8Array(900)], { type: 'audio/webm;codecs=opus' }), 'note.webm');
+  form.set('lang', 'en-IN'); form.set('names', JSON.stringify(['Meera', 'The Brass Lamp', '']));
+  const r = await POST(new Request('http://localhost/api/note', { method: 'POST', body: form }));
+  expect(await r.json()).toEqual({ text: 'This reminds me of Nani.', transcript: 'um this reminds me of of nani', lang: 'en-IN' });
+  expect(sent[0].url).toContain('https://api.sarvam.ai/v2/dictate');
+  const f = sent[0].form!;
+  expect((f.get('file') as File).size).toBe(900);
+  expect(f.get('mode')).toBe('codemix');
+  expect(String(f.get('style'))).toContain('clean');
+  expect(String(f.get('vocabulary'))).toContain('The Brass Lamp');
+});
