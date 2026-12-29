@@ -2,6 +2,8 @@
 
 **Read any book by listening.** Panna reads your own PDF, EPUB or a photographed page aloud, one sentence at a time, in 11 languages. Stop it whenever you like and speak: ask what a word means, save a line, go to another chapter, or tell the chapter back in your own words and hear what you remembered.
 
+**Try it:** [panna-flax.vercel.app](https://panna-flax.vercel.app) (no login) · **Demo video:** [2½ minutes, real Sarvam audio](https://panna-flax.vercel.app/demo/panna-demo.mp4)
+
 It was made first for people who cannot see the page. In the *Listen only* profile, one tap anywhere starts it, and after that everything can be done by voice. The same app has profiles for busy readers, children, elderly readers and people who learn by listening.
 
 ## What it does
