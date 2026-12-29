@@ -3,12 +3,13 @@ import { db, deleteBook, habit, type Book } from '../db/db';
 import { useLiveQuery } from '../db/live';
 import { LANGS, LANG_SELF, type Lang } from '../books/lang';
 import { ImportError } from '../books/errors';
-import { appLang, confirm, go, promptLang, stateText, t as tr, timesHeard, toast, useApp, useT, announce } from './store';
+import { appLang, confirm, go, install, promptLang, stateText, t as tr, timesHeard, toast, useApp, useInstall, useT, announce } from './store';
+import { Avatar, ReadersSheet } from './Readers';
 import { handsFree, openAndRead, say, standBy } from '../engine/talk';
 import * as player from '../engine/player';
 import { dueCards } from '../memory/review';
 import type { StateId } from '../strings/states';
-import { Cover, Empty, Sheet, StateNote, type Act } from '../ui/kit';
+import { Cover, Empty, Sheet, StateNote } from '../ui/kit';
 import { Icon } from '../ui/icons';
 
 const minutes = (chars: number, rate: number) => Math.max(1, Math.round(chars / 14 / 60 / rate));
@@ -30,6 +31,9 @@ export function Library() {
   const [find, setFind] = useState('');
   const [adding, setAdding] = useState<Importing | null>(null);
   const [over, setOver] = useState(false);
+  const [readers, setReaders] = useState(false);
+  const offer = useInstall((x) => x.offer);
+  const installed = useInstall((x) => x.installed);
   const input = useRef<HTMLInputElement>(null);
   const stop = useRef<AbortController | null>(null);
 
@@ -80,44 +84,68 @@ export function Library() {
   if (!books) return null;
   const now = books[0];
   const shown = books.filter((b) => `${b.title} ${b.author ?? ''}`.toLowerCase().includes(find.trim().toLowerCase()));
-  const samples: Act[] = [{ label: t('lib.addFile'), onClick: choose, main: true }, { label: t('lib.scan'), onClick: () => go({ at: 'scan' }) }];
   const place = (b: Book) => (b.finished ? t('lib.finished') : progress(b) === 0 ? t('lib.new') : `${t('lib.chapterOf', { n: b.place.ch + 1, total: b.chapters.length })}, ${t('lib.left', { n: minutes(charsLeft(b), rate) })}`);
 
+  const hour = new Date().getHours();
+  const hello = t(hour < 12 ? 'lib.hello.morning' : hour < 17 ? 'lib.hello.afternoon' : 'lib.hello.evening');
+  const sampleRow = (which: 'en' | 'hi', title: string, key: 'lib.sampleEn' | 'lib.sampleHi', cloth: number, lang: string) => (
+    <li><button type="button" className="item" onClick={() => void sample(which)}><Cover title={title} cloth={cloth} /><span><b lang={lang}>{title}</b><small>{t(key, { title: '' }).replace(/^[,\s]+/, '')}</small></span><Icon name="play" /></button></li>
+  );
+
+  const samplesBlock = (!books.some((b) => b.source === 'sample' && b.lang === 'en-IN') || !books.some((b) => b.source === 'sample' && b.lang === 'hi-IN')) && <>
+          {books.length > 0 && <h3 className="sectitle sub">{t('lib.sample')}</h3>}
+          <ul className="cardlist">
+            {!books.some((b) => b.source === 'sample' && b.lang === 'en-IN') && sampleRow('en', 'The Brass Lamp', 'lib.sampleEn', 1, 'en')}
+            {!books.some((b) => b.source === 'sample' && b.lang === 'hi-IN') && sampleRow('hi', 'पौधों की रसोई', 'lib.sampleHi', 3, 'hi')}
+          </ul>
+        </>;
+
   return (
-    <div className="sheetpage" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void add(e.dataTransfer.files[0]); }}>
-      <header className="masthead">
-        <h1 className="wordmark" aria-label={t('lib.title')}><span lang="hi">पन्ना</span></h1>
-        <p>{profile.name}{day && day.minutes > 0 && <><br />{t('lib.today', { n: day.minutes })}{day.streak > 1 && `, ${t('lib.streak', { n: day.streak })}`}</>}</p>
+    <div className="sheetpage home" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void add(e.dataTransfer.files[0]); }}>
+      <header className="apphead">
+        <div className="hello">
+          <h1 className="wordmark" aria-label={t('lib.title')}><span lang="hi">पन्ना</span></h1>
+          <p>{hello}{day && day.minutes > 0 && <> · {t('lib.today', { n: day.minutes })}</>}</p>
+        </div>
+        <button type="button" className="whochip" onClick={() => setReaders(true)} aria-label={`${profile.name}. ${t('lib.switch')}`}>
+          <Avatar p={profile} /><span><b>{profile.name}</b><small>{t('lib.switch')}</small></span>
+        </button>
       </header>
       <input ref={input} type="file" hidden accept=".pdf,.epub,application/pdf,application/epub+zip" onChange={(e) => { void add(e.target.files?.[0]); e.target.value = ''; }} />
 
-      {due > 0 && <div style={{ marginBottom: '1.75rem' }}><StateNote id="reviewDue" params={{ n: due }} act={() => go({ at: 'review' })} boxed /></div>}
+      {due > 0 && <div style={{ marginBottom: '1.25rem' }}><StateNote id="reviewDue" params={{ n: due }} act={() => go({ at: 'review' })} boxed /></div>}
 
       {now && (
-        <section className="now" aria-label={t('lib.continue')}>
+        <section className="card now" aria-label={t('lib.continue')}>
           <Cover big title={now.title} author={now.author} cloth={now.cloth} />
-          <div>
+          <div className="nowtext">
+            <p className="eyebrow">{progress(now) > 0 ? t('rd.current') : t('lib.new')}</p>
             <h2 lang={now.lang.slice(0, 2)}>{now.title}</h2>
-            <p className="meta">{now.chapters[now.place.ch]?.title && now.chapters[now.place.ch].title !== now.title && <><span lang={now.lang.slice(0, 2)}>{now.chapters[now.place.ch].title}</span><br /></>}{place(now)}</p>
-            <div className="thread"><i style={{ width: `${progress(now) * 100}%` }} /></div>
-            <button type="button" className="btn main" onClick={() => void openAndRead(now.id)}><Icon name="play" />{progress(now) > 0 ? t('lib.continue') : t('imp.open')}</button>
+            {now.chapters[now.place.ch]?.title && now.chapters[now.place.ch].title !== now.title && <p className="meta" lang={now.lang.slice(0, 2)}>{now.chapters[now.place.ch].title}</p>}
+            <div className="bar" aria-hidden="true"><i style={{ width: `${Math.max(2, progress(now) * 100)}%` }} /></div>
+            {progress(now) > 0 && <p className="meta small">{place(now)}</p>}
           </div>
+          {books.length === 1 && <button type="button" className="iconbtn del" onClick={() => void remove(now)} aria-label={t('lib.delete', { title: now.title })}><Icon name="trash" /></button>}
+          <button type="button" className="btn main wide" onClick={() => void openAndRead(now.id)}><Icon name="play" />{progress(now) > 0 ? t('lib.continue') : t('imp.open')}</button>
         </section>
       )}
 
-      {!books.length && <Empty id="noBooks" acts={samples} />}
+      {!books.length && <Empty id="noBooks" />}
 
       {books.length > 1 && (
         <section className="section">
-          <h2>{t('lib.title')}</h2>
+          <h2 className="sectitle">{t('lib.title')}</h2>
           {books.length > 6 && <input className="input search" type="search" placeholder={t('lib.search')} aria-label={t('lib.search')} value={find} onChange={(e) => setFind(e.target.value)} />}
           {shown.length ? (
-            <ul className="contents">{shown.map((b) => (
+            <ul className="shelf">{shown.map((b) => (
               <li key={b.id}>
-                <button type="button" className="open" onClick={() => void openAndRead(b.id)} aria-label={`${t('lib.openBook', { title: b.title })}. ${place(b)}`}>
-                  <Cover title={b.title} cloth={b.cloth} /><span className="t"><b lang={b.lang.slice(0, 2)}>{b.title}</b><small>{b.author ? `${b.author}. ` : ''}{place(b)}</small></span><span className="pc">{Math.round(progress(b) * 100)}%</span>
+                <button type="button" className="tile" onClick={() => void openAndRead(b.id)} aria-label={`${t('lib.openBook', { title: b.title })}. ${place(b)}`}>
+                  <Cover mid title={b.title} author={b.author} cloth={b.cloth} />
+                  <b lang={b.lang.slice(0, 2)}>{b.title}</b>
+                  <span className="bar" aria-hidden="true"><i style={{ width: `${Math.max(2, progress(b) * 100)}%` }} /></span>
+                  <small>{b.finished ? t('lib.finished') : t('lib.percent', { n: Math.round(progress(b) * 100) })}</small>
                 </button>
-                <button type="button" className="iconbtn" onClick={() => void remove(b)} aria-label={t('lib.delete', { title: b.title })}><Icon name="trash" /></button>
+                <button type="button" className="iconbtn del" onClick={() => void remove(b)} aria-label={t('lib.delete', { title: b.title })}><Icon name="trash" /></button>
               </li>))}
             </ul>
           ) : <Empty id="noResults" />}
@@ -125,17 +153,22 @@ export function Library() {
       )}
 
       <section className={`section addzone ${over ? 'over' : ''}`}>
-        <h2>{over ? t('lib.drop') : books.length ? t('lib.add') : t('lib.sample')}</h2>
-        <ul className="rows">
-          {books.length > 0 && <>
-            <li><button type="button" className="row" onClick={choose}><Icon name="file" /><span>{t('lib.addFile')}</span></button></li>
-            <li><button type="button" className="row" onClick={() => go({ at: 'scan' })}><Icon name="camera" /><span>{t('lib.scan')}</span></button></li>
-          </>}
-          {!books.some((b) => b.source === 'sample' && b.lang === 'en-IN') && <li><button type="button" className="row" onClick={() => void sample('en')}><Icon name="headphones" /><span>{t('lib.sampleEn', { title: 'The Brass Lamp' })}</span></button></li>}
-          {!books.some((b) => b.source === 'sample' && b.lang === 'hi-IN') && <li><button type="button" className="row" onClick={() => void sample('hi')}><Icon name="headphones" /><span>{t('lib.sampleHi', { title: 'पौधों की रसोई' })}</span></button></li>}
-          {books.length === 1 && <li><button type="button" className="row" onClick={() => void remove(now)}><Icon name="trash" /><span>{t('lib.delete', { title: now.title })}</span></button></li>}
+        <h2 className="sectitle">{over ? t('lib.drop') : books.length ? t('lib.add') : t('lib.sample')}</h2>
+        {!books.length && <>{samplesBlock}<h3 className="sectitle sub">{t('lib.add')}</h3></>}
+        <div className="addtiles">
+          <button type="button" className="card addtile" onClick={choose}><span className="disc"><Icon name="file" /></span><b>{t('lib.addFile')}</b><small>{t('lib.fileSub')}</small></button>
+          <button type="button" className="card addtile" onClick={() => go({ at: 'scan' })}><span className="disc"><Icon name="camera" /></span><b>{t('lib.scan')}</b><small>{t('lib.scanSub')}</small></button>
+        </div>
+        {books.length > 0 && samplesBlock}
+      </section>
+
+      <section className="section">
+        <ul className="cardlist">
+          {!installed && offer && <li><button type="button" className="item" onClick={() => void install()}><span className="disc"><Icon name="download" /></span><span><b>{t('lib.install')}</b><small>{t('lib.installSub')}</small></span><Icon name="right" /></button></li>}
+          <li><button type="button" className="item" onClick={() => go({ at: 'help' })}><span className="disc"><Icon name="question" /></span><span><b>{t('lib.helpCard')}</b><small>{t('lib.helpCardSub')}</small></span><Icon name="right" /></button></li>
         </ul>
       </section>
+      {readers && <ReadersSheet onClose={() => setReaders(false)} />}
 
       {adding?.at === 'lang' && (
         <Sheet box title={t('imp.lang')} onClose={() => adding.answer(null)}>

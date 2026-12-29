@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import './ui/fonts';
 import './ui/base.css';
 import './ui/screens.css';
+import './ui/app.css';
 import { App } from './app/App';
 import { boot } from './app/store';
 

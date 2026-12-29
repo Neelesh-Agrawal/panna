@@ -1,4 +1,4 @@
-import { ArrowLeft, Camera, Check, ChevronRight, CircleAlert, CircleHelp, CloudOff, Delete, Ellipsis, FileText, Gauge, Headphones, Info, Keyboard, Library, List, Lock, MicOff, Moon, Pause, Play, Plus, RotateCcw, Search, Settings, SkipBack, SkipForward, Smartphone, Trash2, Volume2, X, Languages, SpellCheck, Images, type LucideProps } from 'lucide-react';
+import { ArrowLeft, Camera, Check, ChevronRight, CircleAlert, CircleHelp, CloudOff, Delete, Ellipsis, FileText, Gauge, Headphones, Info, Keyboard, Library, List, Lock, MicOff, Moon, Pause, Play, Plus, RotateCcw, Search, Settings, SkipBack, SkipForward, Smartphone, Trash2, Volume2, X, Languages, SpellCheck, Images, Ear, Footprints, Smile, Glasses, BookOpenText, Download, Clock, ArrowLeftRight, type LucideProps } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /** The brand marks are drawn for Panna; the rest come from one line set at the same 1.5px weight. */
@@ -14,6 +14,7 @@ const ICONS = {
   ribbon: Ribbon, page: Page, book: Book, pencil: Pencil, mic: Mic, camera: Camera, back: ArrowLeft, check: Check, right: ChevronRight, warn: CircleAlert, question: CircleHelp, offline: CloudOff, erase: Delete, more: Ellipsis, file: FileText,
   speed: Gauge, headphones: Headphones, info: Info, keyboard: Keyboard, library: Library, list: List, lock: Lock, micoff: MicOff, moon: Moon, pause: Pause, play: Play, plus: Plus, again: RotateCcw, search: Search, settings: Settings, prev: SkipBack, next: SkipForward,
   device: Smartphone, trash: Trash2, speaker: Volume2, close: X, languages: Languages, spell: SpellCheck, photos: Images,
+  ear: Ear, walk: Footprints, smile: Smile, glasses: Glasses, open: BookOpenText, download: Download, clock: Clock, swap: ArrowLeftRight,
 };
 export type IconName = keyof typeof ICONS;
 export function Icon({ name, className = '' }: { name: IconName; className?: string }) {

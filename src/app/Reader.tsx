@@ -14,6 +14,7 @@ import { pocketOff } from '../engine/pocket';
 import { PocketScreen } from './Pocket';
 import { saveHere, unsave } from '../memory/keep';
 import { InkLine, Picks, Sheet, StateNote, useMainFocus } from '../ui/kit';
+import { SayList } from './Help';
 import { Icon } from '../ui/icons';
 
 const two = (l: Lang) => l.slice(0, 2);
@@ -42,7 +43,7 @@ export function Reader({ id }: { id: string }) {
   const profile = useApp((s) => s.profile)!;
   const { book, ch, s, list, status, seconds, into, words, problem, sleepAt, dogEar } = usePlayer();
   const talk = useTalk();
-  const [sheet, setSheet] = useState<'chapters' | 'more' | 'speed' | 'type' | null>(null);
+  const [sheet, setSheet] = useState<'chapters' | 'more' | 'speed' | 'type' | 'say' | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
@@ -98,6 +99,7 @@ export function Reader({ id }: { id: string }) {
     : talk.phase === 'speaking' ? <span>{talk.caption.length > 110 ? `${talk.caption.slice(0, 108)}…` : talk.caption}</span>
     : talk.said && !reading ? <span>{t('talk.heard')}: “{talk.said}”</span>
     : <><span>{title && title !== book.title ? title : t('lib.chapterOf', { n: ch + 1, total: book.chapters.length })}</span><span className="keys">{t('pl.keys')}</span></>;
+  const showSay = () => setSheet('say');
   const noteOpen: Note | undefined = notes?.find((x) => list[x.s]?.id === open);
   const answer = noteOpen ? { asked: noteOpen.asked, text: noteOpen.answer, lang: noteOpen.lang } : talk.answer;
 
@@ -106,7 +108,7 @@ export function Reader({ id }: { id: string }) {
       <header>
         <button type="button" className="iconbtn" aria-label={t('nav.library')} onClick={() => go({ at: 'library' })}><Icon name="back" /></button>
         <p lang={two(book.lang)}>{book.title}<small>{into ? t('pl.nowIn', { lang: LANG_SELF[into] }) : book.author}</small></p>
-        <button type="button" className="iconbtn" aria-label={t('act.type')} onClick={() => setSheet('type')}><Icon name="keyboard" /></button>
+        <button type="button" className="iconbtn" aria-label={t('pl.help')} onClick={() => setSheet('say')}><Icon name="question" /></button>
       </header>
 
       <nav className="rail" aria-label={t('pl.chapters')}><Contents /></nav>
@@ -137,16 +139,19 @@ export function Reader({ id }: { id: string }) {
         <div className="status" aria-live="off">{status_}</div>
         <div className="trio">
           <button type="button" aria-label={t('pl.prev')} onClick={player.prev}><Icon name="prev" /></button>
-          <button type="button" className="playbig" ref={profile.kind === 'listen' ? undefined : main} aria-label={reading ? t('pl.pause') : t('pl.play')} onClick={() => { cancel(); player.toggle(); }}><Icon name={reading ? 'pause' : 'play'} /></button>
+          <button type="button" className="playbig" ref={profile.kind === 'listen' ? undefined : main} aria-label={reading ? t('pl.pause') : t('pl.play')} onClick={() => { cancel(); player.toggle(); }}><span><Icon name={reading ? 'pause' : 'play'} /></span></button>
           <button type="button" aria-label={t('pl.next')} onClick={player.next}><Icon name="next" /></button>
         </div>
+        <button type="button" className={`talkbar ${listening ? 'on' : ''}`} ref={profile.kind === 'listen' ? main : undefined} onClick={interrupt}>
+          <Icon name="mic" /><span><b>{listening ? t('talk.stop') : profile.kind === 'listen' ? t('pl.talkLong') : t('pl.talk')}</b><small>{listening ? t('talk.listening') : t('pl.talkSub')}</small></span>
+        </button>
         <div className="tools">
-          <button type="button" className="talk" ref={profile.kind === 'listen' ? main : undefined} onClick={interrupt}><Icon name="mic" />{listening ? t('talk.stop') : profile.kind === 'listen' ? t('pl.talkLong') : t('pl.talk')}</button>
           {profile.kind !== 'listen' && profile.kind !== 'elder' && <button type="button" className={here ? 'saved' : ''} aria-pressed={!!here} onClick={() => void save()}><Icon name="ribbon" />{here ? t('pl.saved') : t('pl.save')}</button>}
           {profile.kind !== 'listen' && profile.kind !== 'elder' && <button type="button" onClick={() => setSheet('speed')}><b>{profile.settings.rate}×</b>{t('pl.speed')}</button>}
           {profile.kind === 'child' && <button type="button" onClick={() => go({ at: 'spell', id })}><Icon name="spell" />{t('sp.letters')}</button>}
           <button type="button" onClick={() => setSheet('chapters')}><Icon name="list" />{t('pl.chapters')}</button>
           {profile.kind !== 'child' && <button type="button" onClick={() => setSheet('more')}><Icon name="more" />{t('act.more')}</button>}
+          {profile.kind === 'child' && <button type="button" onClick={showSay}><Icon name="question" />{t('nav.help')}</button>}
         </div>
       </section>
 
@@ -154,22 +159,31 @@ export function Reader({ id }: { id: string }) {
       {sheet === 'chapters' && <Sheet title={t('pl.chapters')} onClose={() => setSheet(null)}>{book.oneChapter && <StateNote id="noChapters" />}<Contents after={() => setSheet(null)} /></Sheet>}
       {sheet === 'speed' && <Sheet title={t('pl.speed')} onClose={() => setSheet(null)}><Picks label={t('pl.speed')} value={profile.settings.rate} options={[...new Set([...SPEEDS, profile.settings.rate])].sort((a, b) => a - b).map((v) => ({ v, label: `${v}×` }))} onPick={(v) => player.setRate(v)} /></Sheet>}
       {sheet === 'type' && <TypeSheet onClose={() => setSheet(null)} />}
+      {sheet === 'say' && (
+        <Sheet title={t('say.title')} onClose={() => setSheet(null)}>
+          <p className="quiet">{t('say.lead')}</p>
+          <SayList />
+          <div className="typeline"><span className="quiet">{t('say.type')}</span><button type="button" className="btn plain" onClick={() => setSheet('type')}><Icon name="keyboard" />{t('say.typeBtn')}</button></div>
+          <button type="button" className="btn wide" onClick={() => go({ at: 'help' })}><Icon name="question" />{t('help.title')}</button>
+        </Sheet>
+      )}
       {sheet === 'more' && (
         <Sheet title={t('act.more')} onClose={() => setSheet(null)}>
-          <ul className="rows">
-            <li><button type="button" className="row" onClick={() => { const r = player.isReading(); setSheet(null); void enterPocket(r); }}><Icon name="headphones" /><span>{t('pk.row')}<small className="quiet">{t('pk.rowHint')}</small></span></button></li>
-            <li><button type="button" className="row" onClick={() => go({ at: 'voices' })}><Icon name="mic" /><span>{t('pl.voices')}</span></button></li>
-            <li><button type="button" className="row" onClick={() => go({ at: 'tell', id })}><Icon name="pencil" /><span>{t('pl.tell')}</span></button></li>
-            <li><button type="button" className="row" onClick={() => { setSheet(null); void askRecap(); }}><Icon name="page" /><span>{t('pl.recap')}</span></button></li>
-            <li><button type="button" className="row" onClick={player.back15}><Icon name="again" /><span>{t('pl.back15')}</span></button></li>
-            {(profile.kind === 'listen' || profile.kind === 'elder') && <><li><button type="button" className="row" onClick={() => void save()}><Icon name="ribbon" /><span>{here ? t('pl.saved') : t('pl.save')}</span></button></li><li><button type="button" className="row" onClick={() => setSheet('speed')}><Icon name="speed" /><span>{t('pl.speed')}</span></button></li></>}
-            <li><button type="button" className="row" onClick={() => go({ at: 'spell', id })}><Icon name="spell" /><span>{t('pl.spell')}</span></button></li>
+          <ul className="cardlist">
+            <li><button type="button" className="item" onClick={() => { const r = player.isReading(); setSheet(null); void enterPocket(r); }}><span className="disc"><Icon name="headphones" /></span><span><b>{t('pk.row')}</b><small>{t('pl.pocket.b')}</small></span></button></li>
+            <li><button type="button" className="item" onClick={() => go({ at: 'voices' })}><span className="disc"><Icon name="mic" /></span><span><b>{t('pl.voices')}</b><small>{t('pl.voices.b')}</small></span></button></li>
+            <li><button type="button" className="item" onClick={() => go({ at: 'tell', id })}><span className="disc"><Icon name="pencil" /></span><span><b>{t('pl.tell')}</b><small>{t('pl.tell.b')}</small></span></button></li>
+            <li><button type="button" className="item" onClick={() => { setSheet(null); void askRecap(); }}><span className="disc"><Icon name="page" /></span><span><b>{t('pl.recap')}</b><small>{t('pl.recap.b')}</small></span></button></li>
+            <li><button type="button" className="item" onClick={player.back15}><span className="disc"><Icon name="again" /></span><span><b>{t('pl.back15')}</b><small>{t('pl.back15.b')}</small></span></button></li>
+            {(profile.kind === 'listen' || profile.kind === 'elder') && <><li><button type="button" className="item" onClick={() => void save()}><span className="disc"><Icon name="ribbon" /></span><span><b>{here ? t('pl.saved') : t('pl.save')}</b></span></button></li><li><button type="button" className="item" onClick={() => setSheet('speed')}><span className="disc"><Icon name="speed" /></span><span><b>{t('pl.speed')}</b><small>{profile.settings.rate}×</small></span></button></li></>}
+            <li><button type="button" className="item" onClick={() => go({ at: 'spell', id })}><span className="disc"><Icon name="spell" /></span><span><b>{t('pl.spell')}</b><small>{t('pl.spell.b')}</small></span></button></li>
+            <li><button type="button" className="item" onClick={showSay}><span className="disc"><Icon name="question" /></span><span><b>{t('pl.help')}</b></span></button></li>
           </ul>
           <h3 className="subhead" style={{ marginTop: '1.5rem' }}>{t('pl.sleep')}</h3>
           <Picks label={t('pl.sleep')} value={sleepAt === null ? 'off' : sleepAt === 'chapter' ? 'chapter' : 'on'} options={[{ v: 'off', label: t('pl.sleepOff') }, ...[10, 20, 30, 60].map((n) => ({ v: `${n}`, label: t('pl.sleepMin', { n }) })), { v: 'chapter', label: t('pl.sleepEnd') }]} onPick={(v) => player.setSleep(v === 'off' ? null : v === 'chapter' ? 'chapter' : Number(v))} />
           {typeof sleepAt === 'number' && <p className="quiet small" style={{ marginTop: 8 }}>{t('pl.sleepSet', { n: Math.max(1, Math.round((sleepAt - Date.now()) / 60000)) })}</p>}
-          <label className="field" style={{ marginTop: '1.5rem' }}><span>{t('pl.hearIn')}</span>
-            <select value={into ?? ''} onChange={(e) => player.hearIn((e.target.value || null) as Lang | null)}><option value="">{t('pl.original', { lang: LANG_SELF[book.lang] })}</option>{LANGS.filter((l) => l !== book.lang).map((l) => <option key={l} value={l}>{LANG_SELF[l]}</option>)}</select>
+          <label className="field" style={{ marginTop: '1.5rem' }}><span className="subhead">{t('pl.hearIn')}</span>
+            <select className="select" value={into ?? ''} onChange={(e) => player.hearIn((e.target.value || null) as Lang | null)}><option value="">{t('pl.original', { lang: LANG_SELF[book.lang] })}</option>{LANGS.filter((l) => l !== book.lang).map((l) => <option key={l} value={l}>{LANG_SELF[l]}</option>)}</select>
           </label>
         </Sheet>
       )}

@@ -110,10 +110,16 @@ export function BannerHost() {
   return <div className="banner"><Icon name={STATES[id][2]} /><p><b>{t(stateKey(id, 't'))}.</b> <span>{t(stateKey(id, 'b'))}</span></p></div>;
 }
 
+/** Picks: a segmented control for two or three short choices, chips for more. */
 export function Picks<T extends string | number>({ label, value, options, onPick }: { label: string; value: T; options: { v: T; label: string }[]; onPick: (v: T) => void }) {
-  return <div className="picks" role="group" aria-label={label}>{options.map((o) => <button key={o.v} type="button" className="pick" aria-pressed={o.v === value} onClick={() => onPick(o.v)}>{o.label}</button>)}</div>;
+  return <div className={`picks ${options.length <= 3 ? 'seg' : ''}`} role="group" aria-label={label}>{options.map((o) => <button key={o.v} type="button" className="pick" aria-pressed={o.v === value} onClick={() => onPick(o.v)}>{o.label}</button>)}</div>;
 }
-export const Cover = ({ title, author, cloth, big }: { title: string; author?: string; cloth: number; big?: boolean }) => <div className={`cover ${big ? 'big' : ''}`} data-c={cloth} aria-hidden="true">{big && <><b>{title}</b><i>{author}</i></>}</div>;
+/** A cloth-bound book: spine, a pressed frame, the title, and page edges showing on the right. */
+export const Cover = ({ title, author, cloth, big, mid }: { title: string; author?: string; cloth: number; big?: boolean; mid?: boolean }) => (
+  <div className={`cover ${big ? 'big' : mid ? 'mid' : ''}`} data-c={cloth} aria-hidden="true">
+    {(big || mid) && <><b>{title}</b>{author && <i>{author}</i>}</>}
+  </div>
+);
 
 /** Moves the focus to a screen's main control when it opens, so a screen reader starts in the right place. */
 export function useMainFocus<T extends HTMLElement>(dep: unknown = 0) {

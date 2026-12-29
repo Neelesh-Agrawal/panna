@@ -8,6 +8,7 @@ import { findLang, normal } from '../engine/intents';
 import { detectLang } from '../books/lang';
 import { InkLine, StateNote, useMainFocus } from '../ui/kit';
 import { Icon } from '../ui/icons';
+import { Avatar } from './Readers';
 
 const KIND_WORDS: [ProfileKind, RegExp][] = [
   ['learner', /learn|dyslexi|seekh|सीख/], ['listen', /listen|blind|sunn?|suno|only|सुन|दृष्टि|अंधे|ब्लाइंड/], ['busy', /busy|vyast|बिज़ी|बिजी|व्यस्त/], ['child', /child|kid|bach+a|bach+e|बच्च|चाइल्ड/], ['elder', /elder|old|senior|buz|bujurg|बुज़ुर्ग|बुजुर्ग|बूढ़/],
@@ -61,11 +62,12 @@ export function Setup() {
   if (step === 'title') return <TitlePage onBegin={() => setStep('who')} />;
   return (
     <main className="setup">
+      <p className="eyebrow">{t('who.step', { n: step === 'who' ? '1' : '2' })}</p>
       <h1 ref={ref} tabIndex={-1}>{t(step === 'who' ? 'who.title' : 'lang.title')}</h1>
       <p className="lead">{t(step === 'who' ? 'who.body' : 'lang.body')}</p>
-      <div className="voiceline" aria-hidden={!problem}>{phase === 'listening' || phase === 'hearing' ? <InkLine mode="voice" /> : problem ? <StateNote id={problem} /> : phase === 'thinking' ? <InkLine mode="think" /> : null}</div>
+      <div className={`voiceline ${phase !== 'idle' || problem ? 'on' : ''}`} aria-hidden={!problem}>{phase === 'listening' || phase === 'hearing' ? <InkLine mode="voice" /> : problem ? <StateNote id={problem} /> : phase === 'thinking' ? <InkLine mode="think" /> : null}</div>
       {step === 'who' ? (
-        <ul className="rows">{KINDS.map((k) => <li key={k}><button type="button" className="row" onClick={() => pickKind(k)}><span><b>{t(`who.${k}` as Key)}</b><small>{t(`who.${k}.b` as Key)}</small></span><Icon name="right" /></button></li>)}</ul>
+        <ul className="cardlist">{KINDS.map((k) => <li key={k}><button type="button" className="item big" onClick={() => pickKind(k)}><Avatar p={{ kind: k, name: '' }} /><span><b>{t(`who.${k}` as Key)}</b><small>{t(`who.${k}.b` as Key)}</small></span><Icon name="right" /></button></li>)}</ul>
       ) : (
         <div className="langs">{LANGS.map((l) => <button key={l} type="button" lang={l.slice(0, 2)} onClick={() => { setLang(l); void done(l); }}>{LANG_SELF[l]}</button>)}</div>
       )}

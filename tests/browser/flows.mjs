@@ -10,7 +10,7 @@ async function setUp(d, who) {
   await d.page.locator('.titlepage').click();
   await d.page.getByRole('button', { name: who }).click();
   await d.page.getByRole('button', { name: 'English', exact: true }).click();
-  await d.page.waitForSelector('.masthead');
+  await d.page.waitForSelector('.apphead');
 }
 
 const flows = {
@@ -81,7 +81,7 @@ const flows = {
     await d.page.getByText('Panna reads PDF and EPUB books').first().waitFor();
     await d.page.keyboard.press('Escape');
     // Reading, with the keys.
-    await d.page.locator('.contents .open, .now .btn').first().click();
+    await d.page.locator('.tile, .now .btn.main').first().click();
     await d.page.waitForSelector('.sen.here');
     await until('reads', async () => (await book(d)).place.s >= 1);
     await d.page.keyboard.press('k');
@@ -92,6 +92,7 @@ const flows = {
     await d.page.keyboard.press('s');
     await until('saved with a ribbon', () => d.page.locator('.kept').count());
     // A typed question, answered in the margin on a wide screen.
+    await d.page.getByRole('button', { name: 'What can I say?' }).click();
     await d.page.getByRole('button', { name: 'Type instead' }).first().click();
     await d.page.locator('.typing input').fill('Why did nobody answer him?');
     await d.page.keyboard.press('Enter');
@@ -103,7 +104,7 @@ const flows = {
     await until('the page turns to Tamil', () => d.page.locator('.sen[lang=ta]').count());
     // Deleting asks first.
     await d.page.goto(`${server.url}/#/library`);
-    await d.page.locator('.contents .iconbtn').first().click();
+    await d.page.locator('.shelf .del').first().click();
     await d.page.getByRole('button', { name: 'Delete the book' }).click();
     await until('one book fewer', async () => (await rows(d.page, 'books')).length === 3);
   },
@@ -244,7 +245,7 @@ const flows = {
     await d.page.getByText('The Brass Lamp').first().click();
     await d.page.waitForSelector('.sen.here');
     d.hears.push('add a note');
-    await d.page.locator('.talk').click();
+    await d.page.locator('.talkbar').click();
     await until('asks for the note', () => said(d, /^Say your note/));
     await until('Dictate makes the note', () => d.log.notes > 0, 30_000);
     await until('kept with the line', async () => (await rows(d.page, 'saved')).some((x) => x.note === 'This reminds me of my grandmother’s lamp.' && x.noteRaw));
@@ -260,7 +261,7 @@ const flows = {
     await d.page.getByText('The Brass Lamp').first().click();
     await d.page.waitForSelector('.sen.here');
     await d.page.getByText('Using this phone’s voice').first().waitFor();
-    await d.page.locator('.talk').click();
+    await d.page.locator('.talkbar').click();
     const allow = d.page.getByRole('button', { name: 'Allow the microphone' });
     await allow.click({ timeout: 3000 }).catch(() => {});
     await d.page.getByText('The microphone is blocked').first().waitFor();

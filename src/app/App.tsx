@@ -19,6 +19,7 @@ import { Spell } from './Spell';
 import { Scan } from './Scan';
 import { SettingsScreen } from './Settings';
 import { Voices } from './Voices';
+import { Help } from './Help';
 import { States } from './States';
 
 /** Browsers need one tap before sound. The first one, wherever it lands, unlocks both voices. */
@@ -64,6 +65,9 @@ export function App() {
     return () => dark.removeEventListener('change', apply);
   }, [s]);
 
+  // A new page starts at its top, like any app.
+  useEffect(() => { scrollTo(0, 0); }, [route.at]);
+
   const due = useLiveQuery(() => (profile ? dueCards(profile.id).then((c) => c.length) : 0), [profile?.id]) ?? 0;
 
   if (!ready) return null;
@@ -80,9 +84,10 @@ export function App() {
       {route.at === 'scan' && <Scan />}
       {route.at === 'settings' && <SettingsScreen />}
       {route.at === 'voices' && <Voices />}
+      {route.at === 'help' && <Help />}
     </>
   );
-  const framed = profile && (profile.kind !== 'listen' || touched) && ['library', 'saved', 'review', 'settings'].includes(route.at);
+  const framed = profile && (profile.kind !== 'listen' || touched) && ['library', 'saved', 'review', 'settings', 'help'].includes(route.at);
   return (
     <div className={`${profile?.kind ?? ''} ${route.at === 'read' ? 'reading' : ''}`}>
       {framed ? (

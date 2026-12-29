@@ -72,22 +72,11 @@
 .marginalia { font: italic 400 1rem/1.55 var(--serif); color: var(--ink); border-left: 1.5px solid var(--indigo); padding-left: 14px; }
 .marginalia .asked { display: block; font: 400 0.875rem/1.4 var(--ui); color: var(--ink-2); margin-bottom: 4px; }
 
-.dock { background: var(--surface); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); min-height: 33.4dvh; display: grid; grid-template-rows: auto minmax(5rem, 1fr) auto; position: relative; }
+.dock { background: var(--surface); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); display: grid; position: relative; }
 .dock .thread { position: absolute; top: -2px; margin: 0; height: 3px; background: none; }
 .dock .status { min-height: 2.75rem; display: grid; align-items: center; padding: 0.3rem 1.25rem 0; text-align: center; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.35; }
 .dock .status .ink { height: 30px; }
-.trio { display: grid; grid-template-columns: 1fr 2.2fr 1fr; border-block: 1px solid var(--line); }
-.trio button { display: grid; place-items: center; align-content: center; gap: 4px; min-height: 64px; transition: background 0.18s; } .trio button + button { border-left: 1px solid var(--line); }
-.trio button:hover { background: color-mix(in srgb, var(--ink) 3.5%, transparent); } .trio button:active { background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.trio .icon { width: 1.75rem; height: 1.75rem; color: var(--ink-2); } .trio .playbig .icon { width: 3rem; height: 3rem; color: var(--ink); stroke-width: 1.2; }
-.tools { display: flex; align-items: stretch; } .tools button { flex: 1; min-width: 0; min-height: 62px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.8125rem; line-height: 1.15; color: var(--ink-2); padding: 6px 2px; text-align: center; }
-.tools button:hover { color: var(--ink); } .tools .talk { color: var(--on-indigo); background: var(--indigo); flex: 1.5; font-size: 0.9375rem; font-weight: 560; } .tools .talk:hover { color: var(--on-indigo); background: color-mix(in srgb, var(--indigo) 88%, var(--ink)); }
-.tools .saved .icon { color: var(--marigold); } .tools b { font: 480 1.0625rem/1.5rem var(--serif); color: inherit; font-variant-numeric: tabular-nums; }
 .keys { display: none; }
-/* Listen only: the talking area is most of the screen */
-.listen .dock { min-height: 56dvh; grid-template-rows: auto auto minmax(7rem, 1fr); }
-.listen .trio { order: 3; } .listen .tools { order: 2; } .listen .dock .tools .talk { min-height: 26dvh; font-size: 1.4rem; } .listen .tools .talk .icon { width: 3rem; height: 3rem; }
-
 .answer { position: absolute; z-index: 5; left: 0; right: 0; bottom: 100%; background: var(--surface); border-top: 1px solid var(--line); border-radius: 10px 10px 0 0; box-shadow: 0 -8px 28px var(--shade); padding: 1.1rem 1.25rem 1.1rem; max-height: 46dvh; overflow: auto; animation: up 0.24s var(--ease); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .answer .marginalia { font-size: 1.125rem; }
 .answer.quietnote .note { padding: 0; }
@@ -99,30 +88,24 @@
   .margin { display: block; position: relative; border-left: 1px solid var(--line); padding: 3rem 1.25rem; }
   .margin > .marginalia { position: absolute; left: 1.25rem; right: 1.25rem; transition: top 0.2s; } .margin .hint { color: var(--ink-2); font: italic 400 0.9688rem/1.5 var(--serif); }
   .dogear { display: none; }
-  .dock { min-height: 0; grid-template: auto auto / minmax(12rem, 1fr) minmax(20rem, 1.5fr); }
-  .dock .status { grid-column: 1 / -1; min-height: 2.5rem; } .trio { border-bottom: 0; min-height: 5.25rem; } .tools { border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
   .answer { left: auto; right: 1.25rem; bottom: calc(100% + 1.25rem); width: 24rem; border: 1px solid var(--line); border-radius: 8px; }
   .answer.inmargin { display: none; }
-  .listen .dock { min-height: 46dvh; grid-template-columns: minmax(0, 1fr); } .listen .tools { border-left: 0; }
 }
 @media (min-width: 64em) {
   .reader { grid-template: auto minmax(0, 1fr) auto / 16rem minmax(0, 1fr); }
   .reader > header { grid-column: 1 / -1; padding-inline: 1rem; }
   .rail { display: block; overflow-y: auto; border-right: 1px solid var(--line); padding: 1.75rem 0.75rem 1.75rem 1.25rem; }
-  .scroller { grid-column: 2; } .dock { grid-column: 1 / -1; grid-template: auto / minmax(12rem, 1fr) minmax(16rem, 1.4fr) minmax(24rem, 1.5fr); align-items: stretch; }
-  .dock .status { grid-column: auto; text-align: left; padding: 0.5rem 1.5rem; } .trio { border-block: 0; border-left: 1px solid var(--line); min-height: 4.75rem; } .trio .playbig .icon { width: 2.4rem; height: 2.4rem; } .tools { border-top: 0; }
+  .scroller { grid-column: 2; } .dock { grid-column: 1 / -1; }
   .keys { display: block; font-size: 0.8125rem; color: var(--ink-2); }
   .spread { grid-template-columns: minmax(0, 1fr) 17rem; max-width: 60rem; }
-  .listen .dock { min-height: 0; grid-template: auto / minmax(12rem, 1fr) minmax(24rem, 1.5fr) minmax(16rem, 1.4fr); } .listen .dock .tools .talk { min-height: 9rem; }
 }
 @media (min-width: 90em) { .reader { grid-template-columns: 19rem minmax(0, 1fr); } .spread { grid-template-columns: minmax(0, 40rem) 19rem; max-width: none; justify-content: center; } }
 /* Phone on its side: the page on the left, controls on a slim rail */
 @media (max-height: 30em) and (orientation: landscape) and (max-width: 63.99em) {
   .reader { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 13.5rem; } .reader > header { min-height: 48px; }
   .spread { display: block; } .margin { display: none; } .page { padding: 1.25rem 1.5rem 2rem 2.1rem; margin: 0 auto; }
-  .dock, .listen .dock { grid-area: 1 / 2 / 3 / 3; min-height: 0; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); border-top: 0; border-left: 1px solid var(--line); overflow-y: auto; }
-  .dock .status { grid-column: auto; min-height: 2.25rem; padding-inline: 0.75rem; font-size: 0.875rem; } .dock .thread { top: 0; } .trio { min-height: 4rem; } .trio .playbig .icon { width: 2.25rem; height: 2.25rem; }
-  .tools, .listen .tools { flex-wrap: wrap; border-left: 0; } .tools button { flex: 1 1 33%; min-height: 48px; } .tools .talk { flex: 1 1 100%; display: flex; justify-content: center; align-items: center; gap: 8px; order: -1; } .listen .dock .tools .talk { min-height: 6rem; }
+  .dock, .listen .dock { grid-area: 1 / 2 / 3 / 3; border-top: 0; border-left: 1px solid var(--line); overflow-y: auto; }
+  .dock .thread { top: 0; }
   .answer, .answer.inmargin { display: grid; position: fixed; left: 0; right: 13.5rem; bottom: 0; width: auto; border-radius: 0; max-height: 70dvh; }
 }
 .toc button { width: 100%; display: flex; gap: 10px; align-items: baseline; min-height: 48px; padding: 10px 8px; border-radius: 6px; line-height: 1.35; }

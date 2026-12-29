@@ -52,19 +52,19 @@ async function tour([width, height], scheme) {
   const visit = async (hash, sel) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForSelector(sel); };
   try {
     await page.waitForSelector('.titlepage'); await snap('01-title');
-    await page.locator('.titlepage').click(); await page.waitForSelector('.rows'); await snap('02-who');
+    await page.locator('.titlepage').click(); await page.waitForSelector('.cardlist'); await snap('02-who');
     await page.getByRole('button', { name: /Busy reader/ }).click(); await page.waitForSelector('.langs'); await snap('03-language');
-    await page.getByRole('button', { name: 'English', exact: true }).click(); await page.waitForSelector('.masthead'); await snap('04-library-empty');
+    await page.getByRole('button', { name: 'English', exact: true }).click(); await page.waitForSelector('.apphead'); await snap('04-library-empty');
     await visit('#/saved', '.empty'); await snap('05-saved-empty');
     await visit('#/review', '.empty'); await snap('06-review-empty');
-    await visit('#/library', '.masthead');
+    await visit('#/library', '.apphead');
     await page.getByText('पौधों की रसोई').first().click(); await page.waitForSelector('.sen.here'); await page.waitForSelector('.sen.moving'); await snap('07-reader-hindi');
-    await visit('#/library', '.masthead');
+    await visit('#/library', '.apphead');
     await page.getByText('The Brass Lamp').first().click(); await page.waitForSelector('.sen.moving'); await snap('08-reader');
     await page.keyboard.press('k');
     await page.keyboard.press('s'); await page.waitForSelector('.kept');
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
-    await page.getByRole('button', { name: 'Type instead' }).first().click(); await page.locator('.typing input').fill('Why did she keep the lamp?'); await snap('09-type');
+    await page.getByRole('button', { name: 'What can I say?' }).click(); await page.getByRole('button', { name: 'Type instead' }).first().click(); await page.locator('.typing input').fill('Why did she keep the lamp?'); await snap('09-type');
     await page.keyboard.press('Enter'); await page.waitForSelector('.margin .marginalia', { state: 'attached' }); await page.waitForTimeout(1500); await snap('10-reader-answer');
     await page.getByRole('button', { name: 'More', exact: true }).click(); await snap('11-more');
     await page.getByRole('button', { name: /Pocket mode/ }).click(); await page.waitForSelector('.pocket'); await page.waitForTimeout(600); await snap('11b-pocket');
@@ -72,7 +72,7 @@ async function tour([width, height], scheme) {
     await until('sheet closed', async () => !(await page.locator('dialog[open]').count()));
     await visit('#/library', '.now'); await snap('12-library');
     await visit('#/saved', '.keepsakes'); await snap('13-saved');
-    await visit('#/settings', '.setrow'); await snap('14-settings');
+    await visit('#/settings', '.setitem'); await snap('14-settings');
     await visit('#/voices', '.voices'); await snap('14b-voices');
     await page.getByRole('button', { name: 'Record a voice' }).click(); await page.locator('.newvoice .input').fill('Maa'); await page.locator('.consent').click(); await snap('14c-voice-new');
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -99,11 +99,11 @@ async function hard(name, who, [width, height], contrast) {
   const snap = (n) => shoot(d, `${name}-${n}`, tag);
   try {
     await page.locator('.titlepage').click(); await page.getByRole('button', { name: who }).click();
-    await page.getByRole('button', { name: 'हिन्दी', exact: true }).click(); await page.waitForSelector('.masthead'); await snap('library');
-    await page.evaluate(() => { location.hash = '#/settings'; }); await page.waitForSelector('.setrow');
-    if (contrast) await page.locator('.setrow', { hasText: 'गहरे रंग' }).locator('.pick').first().click();
+    await page.getByRole('button', { name: 'हिन्दी', exact: true }).click(); await page.waitForSelector('.apphead'); await snap('library');
+    await page.evaluate(() => { location.hash = '#/settings'; }); await page.waitForSelector('.setitem');
+    if (contrast) await page.locator('.setitem', { hasText: 'गहरे रंग' }).locator('.pick').first().click();
     await snap('settings');
-    await page.evaluate(() => { location.hash = '#/library'; }); await page.waitForSelector('.masthead');
+    await page.evaluate(() => { location.hash = '#/library'; }); await page.waitForSelector('.apphead');
     await page.getByText('पौधों की रसोई').first().click(); await page.waitForSelector('.sen.here.moving', { timeout: 60_000 }); await snap('reader');
     if (who.source !== 'Listen only') { await page.locator('.tools button').last().click(); await snap('sheet'); }
   } catch (e) { problems.push(`${name} ${tag}: the tour stopped: ${e.message.split('\n')[0]}`); await page.screenshot({ path: `${OUT}/screens/stopped-${name}-${tag}.png` }).catch(() => {}); }

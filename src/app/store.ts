@@ -6,7 +6,7 @@ import { stateKey, type StateId } from '../strings/states';
 
 export type Route =
   | { at: 'start' } | { at: 'library' } | { at: 'read'; id: string } | { at: 'scan' } | { at: 'saved' } | { at: 'review' }
-  | { at: 'tell'; id: string } | { at: 'spell'; id: string } | { at: 'settings' } | { at: 'voices' } | { at: 'states' };
+  | { at: 'tell'; id: string } | { at: 'spell'; id: string } | { at: 'settings' } | { at: 'voices' } | { at: 'help' } | { at: 'states' };
 
 export interface Toast { id: number; state: StateId; params?: Params; undo?: () => void; action?: () => void }
 export interface Ask { state: StateId; params?: Params; resolve: (yes: boolean) => void }
@@ -26,7 +26,7 @@ function readHash(): Route {
   if (location.pathname === '/states') return { at: 'states' };
   const [at, id] = location.hash.replace(/^#\/?/, '').split('/');
   if ((at === 'read' || at === 'tell' || at === 'spell') && id) return { at, id };
-  if (at === 'scan' || at === 'saved' || at === 'review' || at === 'settings' || at === 'voices' || at === 'states') return { at };
+  if (at === 'scan' || at === 'saved' || at === 'review' || at === 'settings' || at === 'voices' || at === 'help' || at === 'states') return { at };
   return { at: 'library' };
 }
 export function go(route: Route, replace = false) {
@@ -34,6 +34,21 @@ export function go(route: Route, replace = false) {
   if (replace) { history.replaceState(null, '', hash); set({ route }); } else if (location.hash === hash) set({ route }); else location.hash = hash;
 }
 addEventListener('hashchange', () => set({ route: readHash() }));
+
+/** Chrome offers to install the app once; keep that offer so a button can show it later. */
+interface InstallPrompt extends Event { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
+export const useInstall = create<{ offer: InstallPrompt | null; installed: boolean }>(() => ({
+  offer: null, installed: typeof matchMedia !== 'undefined' && (matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true),
+}));
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); useInstall.setState({ offer: e as InstallPrompt }); });
+addEventListener('appinstalled', () => useInstall.setState({ offer: null, installed: true }));
+export async function install() {
+  const offer = useInstall.getState().offer;
+  if (!offer) return go({ at: 'help' });
+  await offer.prompt();
+  await offer.userChoice.catch(() => null);
+  useInstall.setState({ offer: null });
+}
 
 export async function boot() {
   const profiles = await db.profiles.toArray();

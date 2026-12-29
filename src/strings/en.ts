@@ -82,7 +82,7 @@ export const en = {
 
   'sp.title': 'Spelling practice', 'sp.hear': 'Hear the word', 'sp.spell': 'Spell this word', 'sp.right': 'That is right.', 'sp.next': 'Next word', 'sp.erase': 'Erase the last letter', 'sp.try': 'Try a different letter.', 'sp.show': 'Show the word', 'sp.none': 'This chapter has only short words. Try another chapter.', 'sp.letters': 'Letters', 'sp.soFar': 'So far',
 
-  'set.title': 'Settings', 'set.reader': 'Reader', 'set.switch': 'Switch reader', 'set.addReader': 'Add a reader', 'set.reading': 'Reading', 'set.looks': 'How it looks', 'set.talking': 'Talking', 'set.appLang': 'Panna speaks', 'set.voice': 'Voice', 'set.voice.narration': 'Storyteller', 'set.voice.warm': 'Warm', 'set.speed': 'Reading speed', 'set.text': 'Text size', 'set.text.1': 'Regular', 'set.text.2': 'Large', 'set.text.3': 'Very large', 'set.theme': 'Light', 'set.theme.auto': 'Same as the phone', 'set.theme.day': 'Day, on paper', 'set.theme.night': 'Night, by a lamp', 'set.contrast': 'High contrast', 'set.headphone': 'Headphone button', 'set.headphone.talk': 'Pauses and listens to you', 'set.headphone.pause': 'Only pauses', 'set.prompts': 'Panna speaks its messages aloud', 'set.sounds': 'Soft sounds', 'set.end': 'At the end of a chapter', 'set.end.ask': 'Ask me what I remember', 'set.end.continue': 'Go straight on', 'set.clear': 'Delete this reader and all their books', 'set.tryVoice': 'Hear the voice', 'set.voiceSample': 'This is how I will read to you.', 'set.on': 'On', 'set.off': 'Off', 'set.device': 'Everything you add stays on this device. When a sentence is read aloud or you ask something, only that text or recording goes to Sarvam to be spoken or answered.',
+  'set.title': 'Settings', 'set.reader': 'Reader', 'set.switch': 'Switch reader', 'set.addReader': 'Add a reader', 'set.reading': 'Reading', 'set.looks': 'How it looks', 'set.talking': 'Talking', 'set.appLang': 'Panna speaks', 'set.voice': 'Voice', 'set.voice.narration': 'Storyteller', 'set.voice.warm': 'Warm', 'set.speed': 'Reading speed', 'set.text': 'Text size', 'set.text.1': 'Regular', 'set.text.2': 'Large', 'set.text.3': 'Very large', 'set.theme': 'Theme', 'set.theme.auto': 'Same as the phone', 'set.theme.day': 'Day, on paper', 'set.theme.night': 'Night, by a lamp', 'set.contrast': 'High contrast', 'set.headphone': 'Headphone button', 'set.headphone.talk': 'Pauses and listens to you', 'set.headphone.pause': 'Only pauses', 'set.prompts': 'Panna speaks its messages aloud', 'set.sounds': 'Soft sounds', 'set.end': 'At the end of a chapter', 'set.end.ask': 'Ask me what I remember', 'set.end.continue': 'Go straight on', 'set.clear': 'Delete this reader and all their books', 'set.tryVoice': 'Hear the voice', 'set.voiceSample': 'This is how I will read to you.', 'set.on': 'On', 'set.off': 'Off', 'set.device': 'Everything you add stays on this device. When a sentence is read aloud or you ask something, only that text or recording goes to Sarvam to be spoken or answered.',
 
   'gal.title': 'Every state',
 
@@ -137,6 +137,40 @@ export const en = {
   'st.tapToStart.t': 'Tap once to start the sound', 'st.tapToStart.b': 'Your browser waits for a tap before it plays anything.', 'st.tapToStart.a': 'Start reading',
   'st.interrupted.t': 'Paused', 'st.interrupted.b': 'A call, another app or your headphones stopped the sound.', 'st.interrupted.a': 'Go on reading',
   'st.oldBrowser.t': 'This browser cannot record your voice', 'st.oldBrowser.b': 'Listening still works. To talk to Panna, open it in Chrome.',
+
+  // The redesign: home, reader, settings and the help guide
+  'nav.help': 'Help',
+  'lib.hello.morning': 'Good morning', 'lib.hello.afternoon': 'Good afternoon', 'lib.hello.evening': 'Good evening',
+  'lib.switch': 'Change reader', 'lib.fileSub': 'From this phone', 'lib.scanSub': 'Photograph a printed page', 'lib.percent': '{n}% read',
+  'lib.helpCard': 'New to Panna?', 'lib.helpCardSub': 'See what you can say, and what every button does.',
+  'lib.install': 'Install Panna as an app', 'lib.installSub': 'It opens from your home screen, full screen, like any other app.', 'lib.installBtn': 'Install',
+  'rd.title': 'Who is reading?', 'rd.current': 'Reading now', 'rd.add': 'Add another reader', 'rd.addSub': 'Each reader has their own books, voice and settings.', 'rd.pick': 'What kind of reader?',
+  'pl.talkSub': 'Ask anything, or say what to do', 'pl.help': 'What can I say?', 'pl.tapHint': 'Tap Talk, then ask a question or say “next chapter”',
+  'pl.pocket.b': 'Phone in your pocket, earphones do everything', 'pl.voices.b': 'Hear this book in a voice you recorded', 'pl.tell.b': 'Say what you remember, Panna checks it', 'pl.recap.b': 'A short reminder of the story so far', 'pl.back15.b': 'Hear the last few lines again', 'pl.spell.b': 'Practise spelling words from this book',
+  'say.title': 'What you can say', 'say.lead': 'Tap Talk (or press your earphone button), wait for the soft sound, then speak naturally in any language.',
+  'say.move': 'Moving around', 'say.move.l': '“Stop” · “Go on” · “Repeat” · “Next chapter” · “Chapter three” · “Go back”',
+  'say.ask': 'Asking', 'say.ask.l': '“What does this word mean?” · “Explain this” · “Who is Kabir?” · “Where was I?”',
+  'say.keep': 'Keeping', 'say.keep.l': '“Save this” · “Note” (then speak your thought) · “Help me remember this” · “Test me”',
+  'say.how': 'How it sounds', 'say.how.l': '“Faster” · “Slower” · “Read it in Hindi” · “Pocket mode”',
+  'say.type': 'Can’t talk right now?', 'say.typeBtn': 'Type instead',
+  'set.profile': 'Reader', 'set.langVoice': 'Language and voice', 'set.appLang.b': 'The language of the menus and of Panna’s voice', 'set.voice.b': 'The narrator who reads your books', 'set.voices.b': 'Record a parent or grandparent once, and hear books in their voice',
+  'set.speed.b': 'You can also say “faster” or “slower” while reading', 'set.end.b': 'What Panna does when a chapter finishes', 'set.text.b': 'Size of the words on screen', 'set.contrast.b': 'Stronger lines and darker text',
+  'set.headphone.b': 'What one press of your earphone button does while reading', 'set.prompts.b': 'Read every message on screen aloud', 'set.sounds.b': 'A soft sound when Panna starts and stops listening',
+  'set.helpGroup': 'Help', 'set.help': 'How to use Panna', 'set.help.b': 'What to say, what the buttons do, pocket mode, profiles', 'set.danger': 'Delete this reader',
+  'help.title': 'How to use Panna', 'help.lead': 'Panna reads your books aloud, and you can talk to it while it reads. Here is everything, in short.',
+  'help.q1': 'How do I start a book?', 'help.a1': 'On the Library page, press Continue reading. To add your own book, press “Choose a PDF or EPUB”, or “Scan a page” to photograph a printed page. You can also try one of the two short samples.',
+  'help.q2': 'How do I talk to Panna?', 'help.a2': 'In a book, tap the big Talk button. Panna pauses, plays a soft sound and listens. Ask a question about what you heard, or say what to do, like “next chapter”. On a computer, press the Space bar.',
+  'help.q3': 'What do the buttons in a book do?', 'help.a3': 'The round button plays and pauses. The arrows on its sides go one sentence back or forward. Save keeps the line you are hearing. Speed changes how fast Panna reads. Chapters jumps to any chapter. More has everything else.',
+  'help.q4': 'What is in More?', 'help.a4': 'Pocket mode, reading in a loved one’s voice, Tell it back (say what you remember and Panna checks it), Where was I, Back 15 seconds, spelling practice, a sleep timer, and hearing the book in another language.',
+  'help.q5': 'How does pocket mode work?', 'help.a5': 'Open a book, press More, then Pocket mode. The screen goes dark and ignores touches, so you can put the phone in your pocket. Press your earphone button once to talk, and twice to stop or go on. Hold the screen for two seconds to leave. It works best in Chrome on Android. With Bluetooth earphones, wait for Panna to finish answering before you press again, because the phone uses the earphones as a call while it listens.',
+  'help.q6': 'How do I change the profile?', 'help.a6': 'Tap your name at the top of the Library, or open Settings and press Change reader. There you can switch to another reader or add a new one. Each reader keeps their own books, voice and settings.',
+  'help.q7': 'What does each profile change?', 'help.a7': 'Listen only: everything by voice, one big Talk button. Busy reader: made for earphones while you do other things. Child: simple explanations, a warm voice and spelling. Elderly: very large text, a slower voice and fewer buttons. Learns by listening: the line is underlined as it is read.',
+  'help.q8': 'How do I hear a book in a loved one’s voice?', 'help.a8': 'Open Settings, then “Read in a loved one’s voice”. With their permission, they read a short passage for about fifteen seconds. Choose that voice, and books are read in it. The recording stays on this phone.',
+  'help.q9': 'Where are my saved lines and notes?', 'help.a9': 'Press Save, or say “save this”, while a line is read. All saved lines are on the Saved page. Press the microphone beside a line to add a spoken note, and Panna writes it down neatly.',
+  'help.q10': 'What is Remember?', 'help.a10': 'When you say “help me remember this”, Panna turns the line into a question and asks you on the following days, until you know it.',
+  'help.q11': 'How do I install Panna as an app?', 'help.a11': 'On Android, open the Chrome menu (three dots) and press “Install app” or “Add to Home screen”. On an iPhone, press Share in Safari, then “Add to Home Screen”. Panna then opens full screen from its own icon.',
+  'help.q12': 'Is my book private?', 'help.a12': 'Your books, notes and voices stay on this device. Only the sentence being read, or the question you ask, is sent to Sarvam to be spoken or answered.',
+  'who.step': 'Step {n} of 2',
 } as const;
 
 export type Key = keyof typeof en;
